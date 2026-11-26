@@ -10,6 +10,7 @@ obj/
 *.db
 *.db-shm
 *.db-wal
+App_Data/
 appsettings.*.local.json
 
 # ---- Node / React ----
