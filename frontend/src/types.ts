@@ -87,6 +87,36 @@ export interface DocumentItem {
   createdAt: string
 }
 
+export interface InvoiceLine {
+  id: string
+  description: string
+  quantity: number
+  unitPrice: number
+  lineTotal: number
+}
+
+export interface Invoice {
+  id: string
+  number: string
+  projectId: string
+  projectName: string
+  clientUserId: string
+  clientName: string
+  status: string
+  isOverdue: boolean
+  issueDate: string
+  dueDate: string
+  total: number
+  lineCount: number
+  createdAt: string
+}
+
+export interface InvoiceDetail {
+  invoice: Invoice
+  notes: string
+  lines: InvoiceLine[]
+}
+
 export interface ProjectStatusCount {
   status: string
   count: number

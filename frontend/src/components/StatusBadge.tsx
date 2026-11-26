@@ -1,7 +1,9 @@
 // Monochrome chips. Emphasis encodes meaning where colour can't:
 // solid (inverted) = needs attention, outline = in flight, dim = settled.
-const solidStatuses = new Set(['Active', 'Open', 'Critical', 'High'])
-const dimStatuses = new Set(['Completed', 'Closed', 'Resolved', 'Cancelled', 'Low', 'OnHold', 'Planning'])
+const solidStatuses = new Set(['Active', 'Open', 'Critical', 'High', 'Overdue'])
+const dimStatuses = new Set([
+  'Completed', 'Closed', 'Resolved', 'Cancelled', 'Low', 'OnHold', 'Planning', 'Paid', 'Draft',
+])
 
 function humanize(value: string): string {
   return value
