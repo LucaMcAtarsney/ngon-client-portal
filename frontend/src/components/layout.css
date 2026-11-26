@@ -91,13 +91,11 @@
   line-height: 1.3;
 }
 
-/* ---- Content ---- */
+/* ---- Content: fills the space beside the sidebar ---- */
 .app-main {
   flex: 1;
   min-width: 0;
-  max-width: 62rem;
-  margin: 0 auto;
-  padding: 2rem 2.25rem 4rem;
+  padding: 2rem 2.5rem 4rem;
 }
 
 /* Page header: title block + optional action, divided by a hairline. */

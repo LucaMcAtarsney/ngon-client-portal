@@ -167,8 +167,9 @@ select:focus {
   border-color: var(--fg);
 }
 textarea {
+  width: 100%;
   resize: vertical;
-  min-height: 92px;
+  min-height: 110px;
 }
 select {
   cursor: pointer;
