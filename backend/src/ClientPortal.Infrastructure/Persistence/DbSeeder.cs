@@ -90,6 +90,24 @@ public static class DbSeeder
 
         db.Projects.AddRange(website, migration);
         await db.SaveChangesAsync();
+
+        var invoice = new Invoice
+        {
+            Number = "INV-0001",
+            ProjectId = website.Id,
+            ClientUserId = client.Id,
+            Status = InvoiceStatus.Sent,
+            IssueDate = new DateOnly(2026, 10, 1),
+            DueDate = new DateOnly(2026, 10, 31),
+            Notes = "Payable within 30 days by bank transfer.",
+            Lines =
+            {
+                new InvoiceLineItem { Description = "Discovery & solution design", Quantity = 4, UnitPrice = 650 },
+                new InvoiceLineItem { Description = "Sprint 1 — authentication & portal shell", Quantity = 1, UnitPrice = 6500 },
+            },
+        };
+        db.Invoices.Add(invoice);
+        await db.SaveChangesAsync();
     }
 
     private static async Task<ApplicationUser> EnsureUserAsync(
