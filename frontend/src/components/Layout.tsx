@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { ThemeToggle } from './ThemeToggle'
 import './layout.css'
 
 export function Layout() {
@@ -15,23 +16,27 @@ export function Layout() {
     <div className="app-shell">
       <header className="app-header">
         <div className="app-header-inner">
-          <div className="brand">
-            <span className="brand-mark">◆</span> Ngon Client Portal
-          </div>
+          <NavLink to="/" className="brand" end>
+            <span className="brand-name">ngon</span>
+            <span className="brand-path">/client-portal</span>
+          </NavLink>
+
           <nav className="app-nav">
             <NavLink to="/" end>
-              Dashboard
+              dashboard
             </NavLink>
-            <NavLink to="/projects">Projects</NavLink>
-            <NavLink to="/tickets">Tickets</NavLink>
+            <NavLink to="/projects">projects</NavLink>
+            <NavLink to="/tickets">tickets</NavLink>
           </nav>
+
           <div className="app-user">
-            <div className="app-user-info">
-              <strong>{user?.displayName}</strong>
-              <span className="muted">{isConsultant ? 'Consultant' : (user?.companyName ?? 'Client')}</span>
-            </div>
-            <button className="btn btn-secondary btn-sm" onClick={handleLogout}>
-              Sign out
+            <span className="app-user-name">
+              {user?.displayName}
+              <span className="muted"> · {isConsultant ? 'consultant' : (user?.companyName ?? 'client')}</span>
+            </span>
+            <ThemeToggle />
+            <button className="btn-ghost" onClick={handleLogout}>
+              [ sign out ]
             </button>
           </div>
         </div>
