@@ -14,35 +14,46 @@ export function Layout() {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div className="app-header-inner">
-          <NavLink to="/" className="brand" end>
-            <span className="brand-name">ngon</span>
-            <span className="brand-path">/client-portal</span>
+      <aside className="sidebar">
+        <NavLink to="/" className="brand" end>
+          <span className="brand-name">ngon</span>
+          <span className="brand-path">/client-portal</span>
+        </NavLink>
+
+        <nav className="sidebar-nav">
+          <NavLink to="/" className="side-link" end>
+            <span className="side-slash">/</span>dashboard
           </NavLink>
-
-          <nav className="app-nav">
-            <NavLink to="/" end>
-              dashboard
+          <NavLink to="/projects" className="side-link">
+            <span className="side-slash">/</span>projects
+          </NavLink>
+          <NavLink to="/tickets" className="side-link">
+            <span className="side-slash">/</span>tickets
+          </NavLink>
+          <NavLink to="/invoices" className="side-link">
+            <span className="side-slash">/</span>invoices
+          </NavLink>
+          {isConsultant && (
+            <NavLink to="/clients" className="side-link">
+              <span className="side-slash">/</span>clients
             </NavLink>
-            <NavLink to="/projects">projects</NavLink>
-            <NavLink to="/tickets">tickets</NavLink>
-            <NavLink to="/invoices">invoices</NavLink>
-            {isConsultant && <NavLink to="/clients">clients</NavLink>}
-          </nav>
+          )}
+        </nav>
 
-          <div className="app-user">
-            <span className="app-user-name">
-              {user?.displayName}
-              <span className="muted"> · {isConsultant ? 'consultant' : (user?.companyName ?? 'client')}</span>
-            </span>
+        <div className="sidebar-foot">
+          <div className="sidebar-user">
+            <strong>{user?.displayName}</strong>
+            <span className="muted">{isConsultant ? 'consultant' : (user?.companyName ?? 'client')}</span>
+          </div>
+          <div className="row between">
             <ThemeToggle />
             <button className="btn-ghost" onClick={handleLogout}>
               [ sign out ]
             </button>
           </div>
         </div>
-      </header>
+      </aside>
+
       <main className="app-main">
         <Outlet />
       </main>
