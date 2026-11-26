@@ -65,6 +65,24 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return (await response.json()) as T
 }
 
+async function requestBlob(path: string): Promise<Blob> {
+  const headers: Record<string, string> = {}
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  const response = await fetch(`${baseUrl}${path}`, { headers })
+
+  if (response.status === 401) {
+    setToken(null)
+    throw new ApiError(401, 'Your session has expired. Please sign in again.')
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, `Download failed (${response.status}).`)
+  }
+
+  return response.blob()
+}
+
 async function extractError(response: Response): Promise<string> {
   try {
     const data = await response.json()
@@ -82,5 +100,6 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body }),
   postForm: <T>(path: string, form: FormData) =>
     request<T>(path, { method: 'POST', body: form, raw: true }),
+  getBlob: (path: string) => requestBlob(path),
   baseUrl,
 }
