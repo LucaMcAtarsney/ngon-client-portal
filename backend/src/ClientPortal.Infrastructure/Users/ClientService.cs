@@ -1,0 +1,74 @@
+using ClientPortal.Application.Projects;
+using ClientPortal.Application.Users;
+using ClientPortal.Domain.Common;
+using ClientPortal.Infrastructure.Identity;
+using ClientPortal.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace ClientPortal.Infrastructure.Users;
+
+public class ClientService : IClientService
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly AppDbContext _db;
+    private readonly IProjectService _projects;
+
+    public ClientService(UserManager<ApplicationUser> userManager, AppDbContext db, IProjectService projects)
+    {
+        _userManager = userManager;
+        _db = db;
+        _projects = projects;
+    }
+
+    public async Task<IReadOnlyList<ClientListItemDto>> GetClientsAsync()
+    {
+        var clients = await _userManager.GetUsersInRoleAsync(Roles.Client);
+
+        var counts = (await _db.Projects
+                .GroupBy(p => p.ClientUserId)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .ToListAsync())
+            .ToDictionary(x => x.Key, x => x.Count);
+
+        return clients
+            .OrderBy(u => u.DisplayName)
+            .Select(u => ToListItem(u, counts.GetValueOrDefault(u.Id)))
+            .ToList();
+    }
+
+    public async Task<ClientDetailDto?> GetClientAsync(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user is null || !await _userManager.IsInRoleAsync(user, Roles.Client))
+            return null;
+
+        var projects = await _projects.GetProjectsForClientAsync(id);
+        return new ClientDetailDto(ToListItem(user, projects.Count), projects);
+    }
+
+    public async Task<ClientListItemDto?> CreateClientAsync(CreateClientRequest request)
+    {
+        if (await _userManager.FindByEmailAsync(request.Email) is not null)
+            return null;
+
+        var user = new ApplicationUser
+        {
+            UserName = request.Email,
+            Email = request.Email,
+            EmailConfirmed = true,
+            DisplayName = request.DisplayName,
+            CompanyName = request.CompanyName,
+        };
+
+        var result = await _userManager.CreateAsync(user, request.Password);
+        if (!result.Succeeded)
+            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+        await _userManager.AddToRoleAsync(user, Roles.Client);
+        return ToListItem(user, projectCount: 0);
+    }
+
+    private static ClientListItemDto ToListItem(ApplicationUser user, int projectCount) =>
+        new(user.Id, user.DisplayName, user.CompanyName, user.Email!, projectCount);
+}

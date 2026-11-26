@@ -1,6 +1,8 @@
 import type {
   AiStatus,
   AuthResponse,
+  ClientDetail,
+  ClientListItem,
   ClientSummary,
   Comment,
   DashboardSummary,
@@ -34,6 +36,13 @@ export const projectsApi = {
   update: (id: string, input: { name: string; description: string; status: string; targetEndDate?: string | null }) =>
     api.put<Project>(`/api/projects/${id}`, input),
   clients: () => api.get<ClientSummary[]>('/api/users/clients'),
+}
+
+export const clientsApi = {
+  list: () => api.get<ClientListItem[]>('/api/clients'),
+  get: (id: string) => api.get<ClientDetail>(`/api/clients/${id}`),
+  create: (input: { email: string; displayName: string; companyName?: string; password: string }) =>
+    api.post<ClientListItem>('/api/clients', input),
 }
 
 export const ticketsApi = {

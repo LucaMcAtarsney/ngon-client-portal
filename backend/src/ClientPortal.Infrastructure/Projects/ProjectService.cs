@@ -32,6 +32,20 @@ public class ProjectService : IProjectService
         return projects.Select(p => Map(p, Lookup(names, p.ClientUserId))).ToList();
     }
 
+    public async Task<IReadOnlyList<ProjectDto>> GetProjectsForClientAsync(string clientUserId)
+    {
+        var projects = (await _db.Projects
+                .Include(p => p.Documents)
+                .Include(p => p.Tickets)
+                .Where(p => p.ClientUserId == clientUserId)
+                .ToListAsync())
+            .OrderByDescending(p => p.CreatedAt)
+            .ToList();
+
+        var names = await GetClientNamesAsync(new[] { clientUserId });
+        return projects.Select(p => Map(p, Lookup(names, clientUserId))).ToList();
+    }
+
     public async Task<ProjectDto?> GetProjectAsync(Guid id, string userId, bool isConsultant)
     {
         var project = await _db.Projects

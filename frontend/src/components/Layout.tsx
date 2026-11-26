@@ -27,6 +27,7 @@ export function Layout() {
             </NavLink>
             <NavLink to="/projects">projects</NavLink>
             <NavLink to="/tickets">tickets</NavLink>
+            {isConsultant && <NavLink to="/clients">clients</NavLink>}
           </nav>
 
           <div className="app-user">
