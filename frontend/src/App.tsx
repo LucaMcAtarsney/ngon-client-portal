@@ -5,7 +5,8 @@ import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
-import { ComingSoon } from './pages/ComingSoon'
+import { TicketsPage } from './pages/TicketsPage'
+import { TicketDetailPage } from './pages/TicketDetailPage'
 
 export default function App() {
   return (
@@ -16,7 +17,8 @@ export default function App() {
           <Route index element={<DashboardPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/:id" element={<ProjectDetailPage />} />
-          <Route path="tickets" element={<ComingSoon title="Tickets" />} />
+          <Route path="tickets" element={<TicketsPage />} />
+          <Route path="tickets/:id" element={<TicketDetailPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
