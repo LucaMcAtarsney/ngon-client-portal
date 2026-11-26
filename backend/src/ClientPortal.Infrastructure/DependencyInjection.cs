@@ -4,7 +4,9 @@ using ClientPortal.Application.Dashboard;
 using ClientPortal.Application.Documents;
 using ClientPortal.Application.Projects;
 using ClientPortal.Application.Tickets;
+using ClientPortal.Application.Users;
 using ClientPortal.Infrastructure.Ai;
+using ClientPortal.Infrastructure.Users;
 using ClientPortal.Infrastructure.Dashboard;
 using ClientPortal.Infrastructure.Documents;
 using ClientPortal.Infrastructure.Identity;
@@ -53,6 +55,7 @@ public static class DependencyInjection
         services.AddScoped<ITicketService, TicketService>();
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IClientService, ClientService>();
 
         // Local AI (Ollama-backed Qwen) behind an abstraction; swap IChatModel
         // for an Azure OpenAI implementation in production.
