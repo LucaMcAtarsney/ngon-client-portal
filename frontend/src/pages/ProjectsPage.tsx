@@ -35,7 +35,7 @@ export function ProjectsPage() {
           <p className="muted">{isConsultant ? 'Every client engagement.' : 'Your engagements with us.'}</p>
         </div>
         {isConsultant && (
-          <button className="btn" onClick={() => setCreating(true)}>
+          <button className="btn btn-primary" onClick={() => setCreating(true)}>
             + New project
           </button>
         )}
@@ -58,7 +58,7 @@ export function ProjectsPage() {
             </thead>
             <tbody>
               {projects.map((p) => (
-                <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/projects/${p.id}`)}>
+                <tr key={p.id} className="row-link" onClick={() => navigate(`/projects/${p.id}`)}>
                   <td><strong>{p.name}</strong></td>
                   {isConsultant && <td>{p.clientName}</td>}
                   <td><StatusBadge value={p.status} /></td>
@@ -164,7 +164,7 @@ function CreateProjectModal({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="btn" disabled={submitting}>
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
             {submitting ? 'Creating…' : 'Create project'}
           </button>
         </div>

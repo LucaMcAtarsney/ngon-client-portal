@@ -231,7 +231,7 @@ function EditProjectModal({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="btn" disabled={submitting}>
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
             {submitting ? 'Saving…' : 'Save changes'}
           </button>
         </div>
