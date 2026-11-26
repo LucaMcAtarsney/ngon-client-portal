@@ -1,0 +1,167 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { projectsApi, ticketsApi } from '../api/endpoints'
+import { ApiError } from '../api/client'
+import { Modal } from '../components/Modal'
+import { StatusBadge, PriorityBadge } from '../components/StatusBadge'
+import { formatDateTime } from '../components/format'
+import type { Project, Ticket } from '../types'
+
+const PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
+
+export function TicketsPage() {
+  const navigate = useNavigate()
+  const [tickets, setTickets] = useState<Ticket[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+
+  const load = () => {
+    ticketsApi
+      .list()
+      .then(setTickets)
+      .catch(() => setError('Could not load tickets.'))
+  }
+
+  useEffect(load, [])
+
+  if (error) return <div className="empty">{error}</div>
+  if (!tickets) return <div className="empty">Loading tickets…</div>
+
+  return (
+    <div className="stack">
+      <div className="page-header">
+        <div>
+          <h1>Support tickets</h1>
+          <p className="muted">Questions and issues across your engagements.</p>
+        </div>
+        <button className="btn" onClick={() => setCreating(true)}>
+          + Raise ticket
+        </button>
+      </div>
+
+      {tickets.length === 0 ? (
+        <div className="card empty">No tickets yet.</div>
+      ) : (
+        <div className="card" style={{ padding: 0 }}>
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Project</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tickets.map((t) => (
+                <tr key={t.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/tickets/${t.id}`)}>
+                  <td>
+                    <strong>{t.title}</strong>
+                    <div className="muted" style={{ fontSize: '0.78rem' }}>
+                      {t.commentCount} comment{t.commentCount === 1 ? '' : 's'}
+                    </div>
+                  </td>
+                  <td className="muted">{t.projectName}</td>
+                  <td><PriorityBadge value={t.priority} /></td>
+                  <td><StatusBadge value={t.status} /></td>
+                  <td className="muted">{formatDateTime(t.updatedAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {creating && (
+        <CreateTicketModal
+          onClose={() => setCreating(false)}
+          onCreated={(ticket) => {
+            setCreating(false)
+            navigate(`/tickets/${ticket.id}`)
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+function CreateTicketModal({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void
+  onCreated: (ticket: Ticket) => void
+}) {
+  const [projects, setProjects] = useState<Project[]>([])
+  const [projectId, setProjectId] = useState('')
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [priority, setPriority] = useState('Medium')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    projectsApi.list().then(setProjects).catch(() => setError('Could not load your projects.'))
+  }, [])
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setSubmitting(true)
+    try {
+      const ticket = await ticketsApi.create({ projectId, title, description, priority })
+      onCreated(ticket)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not raise the ticket.')
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <Modal title="Raise a support ticket" onClose={onClose}>
+      <form onSubmit={submit}>
+        <div className="field">
+          <label htmlFor="ticket-project">Project</label>
+          <select id="ticket-project" value={projectId} onChange={(e) => setProjectId(e.target.value)} required>
+            <option value="" disabled>
+              Select a project…
+            </option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="ticket-title">Title</label>
+          <input id="ticket-title" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        </div>
+        <div className="field">
+          <label htmlFor="ticket-priority">Priority</label>
+          <select id="ticket-priority" value={priority} onChange={(e) => setPriority(e.target.value)}>
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="ticket-desc">Description</label>
+          <textarea id="ticket-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+        {error && <p className="error-text">{error}</p>}
+        <div className="row between" style={{ marginTop: '0.5rem' }}>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="btn" disabled={submitting}>
+            {submitting ? 'Submitting…' : 'Raise ticket'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
