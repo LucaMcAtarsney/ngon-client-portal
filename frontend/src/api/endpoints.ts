@@ -54,7 +54,17 @@ export const documentsApi = {
     form.append('file', file)
     return api.postForm<DocumentItem>('/api/documents', form)
   },
-  downloadUrl: (id: string) => `${api.baseUrl}/api/documents/${id}/download`,
+  download: async (id: string, fileName: string) => {
+    const blob = await api.getBlob(`/api/documents/${id}/download`)
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  },
 }
 
 export const dashboardApi = {
