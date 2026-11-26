@@ -8,6 +8,9 @@ public interface IProjectService
 {
     Task<IReadOnlyList<ProjectDto>> GetProjectsAsync(string userId, bool isConsultant);
 
+    /// <summary>All engagements owned by a given client (consultant-facing).</summary>
+    Task<IReadOnlyList<ProjectDto>> GetProjectsForClientAsync(string clientUserId);
+
     Task<ProjectDto?> GetProjectAsync(Guid id, string userId, bool isConsultant);
 
     Task<ProjectDto> CreateAsync(CreateProjectRequest request);
