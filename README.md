@@ -102,7 +102,7 @@ the app runs fine — the AI controls simply show as offline.
 
 ```bash
 ollama serve           # start the local model server
-ollama pull qwen2.5:1.5b
+ollama pull qwen2.5:3b
 ```
 
 The backend auto-detects Ollama at `http://localhost:11434`; the model tag is

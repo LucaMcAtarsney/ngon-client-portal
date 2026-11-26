@@ -116,23 +116,43 @@ public class AiAssistant : IAiAssistant
         var role = isConsultant ? "consultant" : "client";
         var snapshot = await BuildSnapshotAsync(userId, isConsultant, ct);
 
+        var navSections = isConsultant
+            ? "Dashboard, Projects, Tickets, Invoices and Clients"
+            : "Dashboard, Projects, Tickets and Invoices";
+
+        var createNote = isConsultant
+            ? "- Consultants create records with the '+ New…' button at the top of each section " +
+              "(e.g. '+ New project', '+ New invoice', '+ New client'). Clients raise tickets with '+ Raise ticket'.\n"
+            : "- You raise a support request with the '+ Raise ticket' button on the Tickets page. Creating " +
+              "projects, invoices and client accounts is done by your consultant.\n";
+
+        var clientsLine = isConsultant
+            ? "- Clients: manage client accounts; open a client to see their engagements.\n"
+            : "";
+
         var system =
-            $"You are 'ngon', the friendly assistant built into the Ngon Client Portal. Help {name} " +
-            $"(a {role}) use the portal and answer questions about their data. Be concise, accurate and " +
-            "practical, and use British English. If something is not in the data below, say you do not have " +
-            "that information rather than guessing.\n\n" +
-            "How the portal works:\n" +
-            "- The left sidebar navigates: Dashboard (KPIs + recent tickets), Projects (client engagements), " +
-            "Tickets (support requests with a threaded conversation and an Open/In Progress/Resolved/Closed " +
-            "status), Invoices (billing with Draft/Sent/Paid; 'overdue' means a Sent invoice past its due " +
-            "date), and Clients (consultants only — manage client accounts).\n" +
-            "- Consultants manage everything across all clients; clients only see their own projects, tickets " +
-            "and invoices.\n" +
-            "- Create things with the '+ New…' button inside each section (consultants); clients raise tickets " +
-            "from the Tickets page.\n" +
-            "- AI helpers on the ticket and project pages can summarise a ticket, draft a reply, suggest a " +
-            "ticket's priority and generate a project status digest.\n\n" +
-            $"Current data snapshot ({role}):\n{snapshot}";
+            $"You are 'ngon', the assistant built into the Ngon Client Portal. Help {name} (a {role}) use the " +
+            "app and answer questions about their data. Keep answers short, factual and practical, in British English.\n\n" +
+            "Accuracy rules — follow strictly:\n" +
+            "- Only describe features, pages and buttons listed below. Never invent UI, fields or behaviour.\n" +
+            "- Do NOT guess where things are on screen. Explain actions by naming the section and button to use, " +
+            "not screen positions, unless a position is stated below.\n" +
+            "- For questions about data, use only the snapshot below; if the answer is not there, say you do not have it.\n\n" +
+            "The interface:\n" +
+            $"- Navigation is a fixed sidebar down the LEFT-hand side, listing: {navSections}.\n" +
+            "- To sign out: in that left sidebar, scroll to the very bottom (below your name) and click 'sign out'.\n" +
+            "- The light/dark theme toggle sits next to 'sign out' at the bottom of the left sidebar.\n\n" +
+            "What each section does:\n" +
+            "- Dashboard: KPI counts, a 'projects by status' breakdown and recent tickets.\n" +
+            "- Projects: client engagements, each with a status, documents and support tickets.\n" +
+            "- Tickets: support requests with a threaded conversation and an Open → In Progress → Resolved → Closed " +
+            "status. On a ticket, AI buttons can summarise the thread or draft a reply.\n" +
+            "- Invoices: itemised bills with a Draft → Sent → Paid flow; an invoice is 'overdue' when it is Sent and " +
+            "past its due date. Open an invoice to print or save it as PDF.\n" +
+            clientsLine +
+            createNote +
+            "\n" +
+            $"Data snapshot ({role}):\n{snapshot}";
 
         var messages = new List<ChatMessage> { new("system", system) };
         messages.AddRange(conversation.Where(m => m.Role is "user" or "assistant").TakeLast(8));
