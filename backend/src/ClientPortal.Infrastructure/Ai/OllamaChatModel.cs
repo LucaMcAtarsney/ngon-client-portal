@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using ClientPortal.Application.Ai;
 using ClientPortal.Application.Common.Interfaces;
 using Microsoft.Extensions.Options;
 
@@ -43,14 +44,42 @@ public class OllamaChatModel : IChatModel
         return doc.RootElement.GetProperty("message").GetProperty("content").GetString()?.Trim() ?? string.Empty;
     }
 
-    public async IAsyncEnumerable<string> StreamAsync(
+    public IAsyncEnumerable<string> StreamAsync(
         string systemPrompt,
         string userPrompt,
-        [EnumeratorCancellation] CancellationToken ct = default)
+        CancellationToken ct = default)
     {
+        var messages = new object[]
+        {
+            new { role = "system", content = systemPrompt },
+            new { role = "user", content = userPrompt },
+        };
+        return StreamMessagesAsync(messages, ct);
+    }
+
+    public IAsyncEnumerable<string> StreamChatAsync(IReadOnlyList<ChatMessage> messages, CancellationToken ct = default)
+    {
+        var payload = messages
+            .Select(m => (object)new { role = m.Role, content = m.Content })
+            .ToArray();
+        return StreamMessagesAsync(payload, ct);
+    }
+
+    private async IAsyncEnumerable<string> StreamMessagesAsync(
+        object[] messages,
+        [EnumeratorCancellation] CancellationToken ct)
+    {
+        var body = new
+        {
+            model = _options.Model,
+            stream = true,
+            options = new { num_predict = _options.MaxTokens, temperature = 0.3 },
+            messages,
+        };
+
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/chat")
         {
-            Content = JsonContent.Create(BuildBody(systemPrompt, userPrompt, stream: true)),
+            Content = JsonContent.Create(body),
         };
 
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);

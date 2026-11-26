@@ -2,6 +2,7 @@ using System.Text;
 using ClientPortal.Application.Ai;
 using ClientPortal.Application.Common.Interfaces;
 using ClientPortal.Domain.Entities;
+using ClientPortal.Domain.Enums;
 using ClientPortal.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -105,6 +106,106 @@ public class AiAssistant : IAiAssistant
             reason = reason[..160].TrimEnd() + "…";
 
         return new PrioritySuggestion(priority, char.ToUpperInvariant(reason[0]) + reason[1..]);
+    }
+
+    public async Task<IAsyncEnumerable<string>> StreamAssistantReplyAsync(
+        IReadOnlyList<ChatMessage> conversation, string userId, bool isConsultant, CancellationToken ct = default)
+    {
+        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
+        var name = user?.DisplayName ?? "there";
+        var role = isConsultant ? "consultant" : "client";
+        var snapshot = await BuildSnapshotAsync(userId, isConsultant, ct);
+
+        var system =
+            $"You are 'ngon', the friendly assistant built into the Ngon Client Portal. Help {name} " +
+            $"(a {role}) use the portal and answer questions about their data. Be concise, accurate and " +
+            "practical, and use British English. If something is not in the data below, say you do not have " +
+            "that information rather than guessing.\n\n" +
+            "How the portal works:\n" +
+            "- The left sidebar navigates: Dashboard (KPIs + recent tickets), Projects (client engagements), " +
+            "Tickets (support requests with a threaded conversation and an Open/In Progress/Resolved/Closed " +
+            "status), Invoices (billing with Draft/Sent/Paid; 'overdue' means a Sent invoice past its due " +
+            "date), and Clients (consultants only — manage client accounts).\n" +
+            "- Consultants manage everything across all clients; clients only see their own projects, tickets " +
+            "and invoices.\n" +
+            "- Create things with the '+ New…' button inside each section (consultants); clients raise tickets " +
+            "from the Tickets page.\n" +
+            "- AI helpers on the ticket and project pages can summarise a ticket, draft a reply, suggest a " +
+            "ticket's priority and generate a project status digest.\n\n" +
+            $"Current data snapshot ({role}):\n{snapshot}";
+
+        var messages = new List<ChatMessage> { new("system", system) };
+        messages.AddRange(conversation.Where(m => m.Role is "user" or "assistant").TakeLast(8));
+
+        return _chat.StreamChatAsync(messages, ct);
+    }
+
+    private async Task<string> BuildSnapshotAsync(string userId, bool isConsultant, CancellationToken ct)
+    {
+        var projectsQuery = _db.Projects.Include(p => p.Tickets).AsNoTracking().AsQueryable();
+        var ticketsQuery = _db.SupportTickets.Include(t => t.Project).AsNoTracking().AsQueryable();
+        var invoicesQuery = _db.Invoices.Include(i => i.Project).Include(i => i.Lines).AsNoTracking().AsQueryable();
+
+        if (!isConsultant)
+        {
+            projectsQuery = projectsQuery.Where(p => p.ClientUserId == userId);
+            ticketsQuery = ticketsQuery.Where(t => t.Project!.ClientUserId == userId);
+            invoicesQuery = invoicesQuery.Where(i => i.ClientUserId == userId);
+        }
+
+        var projects = await projectsQuery.ToListAsync(ct);
+        var tickets = await ticketsQuery.ToListAsync(ct);
+        var invoices = await invoicesQuery.ToListAsync(ct);
+
+        var clientIds = projects.Select(p => p.ClientUserId)
+            .Concat(invoices.Select(i => i.ClientUserId))
+            .Distinct()
+            .ToList();
+        var clientUsers = await _db.Users.AsNoTracking()
+            .Where(u => clientIds.Contains(u.Id))
+            .Select(u => new { u.Id, u.DisplayName, u.CompanyName })
+            .ToListAsync(ct);
+        var names = clientUsers.ToDictionary(u => u.Id, u => u.DisplayName);
+        string NameOf(string id) => names.TryGetValue(id, out var n) ? n : "unknown client";
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var sb = new StringBuilder();
+
+        if (isConsultant)
+        {
+            var byClient = projects.GroupBy(p => p.ClientUserId).ToDictionary(g => g.Key, g => g.Count());
+            sb.AppendLine("Clients:");
+            foreach (var c in clientUsers.OrderBy(c => c.DisplayName))
+            {
+                var company = string.IsNullOrWhiteSpace(c.CompanyName) ? "" : $" ({c.CompanyName})";
+                sb.AppendLine($"- {c.DisplayName}{company} — {byClient.GetValueOrDefault(c.Id)} project(s)");
+            }
+            sb.AppendLine();
+        }
+
+        sb.AppendLine("Projects:");
+        foreach (var p in projects.Take(25))
+        {
+            var open = p.Tickets.Count(t => t.Status is TicketStatus.Open or TicketStatus.InProgress);
+            var owner = isConsultant ? $" — client {NameOf(p.ClientUserId)}" : "";
+            sb.AppendLine($"- {p.Name} — {p.Status} — {open} open ticket(s){owner}");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("Tickets:");
+        foreach (var t in tickets.Take(25))
+            sb.AppendLine($"- {t.Title} — {t.Status}/{t.Priority} — {t.Project?.Name}");
+        sb.AppendLine();
+
+        sb.AppendLine("Invoices:");
+        foreach (var i in invoices.Take(25))
+        {
+            var overdue = i.Status == InvoiceStatus.Sent && i.DueDate < today ? " (overdue)" : "";
+            var owner = isConsultant ? $" — {NameOf(i.ClientUserId)}" : "";
+            sb.AppendLine($"- {i.Number} — {i.Status}{overdue} — £{i.Total:0.##} — due {i.DueDate}{owner}");
+        }
+
+        return sb.ToString();
     }
 
     private Task<SupportTicket?> LoadTicketAsync(Guid ticketId, string userId, bool isConsultant, CancellationToken ct) =>
