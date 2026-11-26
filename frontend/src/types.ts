@@ -1,0 +1,96 @@
+export type Role = 'Client' | 'Consultant'
+
+export interface User {
+  id: string
+  email: string
+  displayName: string
+  companyName: string | null
+  roles: Role[]
+}
+
+export interface AuthResponse {
+  token: string
+  expiresAt: string
+  user: User
+}
+
+export interface Project {
+  id: string
+  name: string
+  description: string
+  status: string
+  clientUserId: string
+  clientName: string
+  startDate: string
+  targetEndDate: string | null
+  createdAt: string
+  documentCount: number
+  openTicketCount: number
+}
+
+export interface ClientSummary {
+  id: string
+  displayName: string
+  companyName: string | null
+  email: string
+}
+
+export interface Ticket {
+  id: string
+  projectId: string
+  projectName: string
+  title: string
+  description: string
+  status: string
+  priority: string
+  createdByUserId: string
+  createdByName: string
+  createdAt: string
+  updatedAt: string
+  commentCount: number
+}
+
+export interface Comment {
+  id: string
+  authorUserId: string
+  authorName: string
+  body: string
+  createdAt: string
+}
+
+export interface TicketDetail {
+  ticket: Ticket
+  comments: Comment[]
+}
+
+export interface DocumentItem {
+  id: string
+  projectId: string
+  fileName: string
+  contentType: string
+  sizeBytes: number
+  uploadedByUserId: string
+  uploadedByName: string
+  createdAt: string
+}
+
+export interface ProjectStatusCount {
+  status: string
+  count: number
+}
+
+export interface DashboardSummary {
+  totalProjects: number
+  activeProjects: number
+  openTickets: number
+  totalDocuments: number
+  projectsByStatus: ProjectStatusCount[]
+  recentTickets: {
+    id: string
+    title: string
+    status: string
+    priority: string
+    projectName: string
+    updatedAt: string
+  }[]
+}
