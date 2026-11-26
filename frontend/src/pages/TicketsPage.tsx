@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { projectsApi, ticketsApi } from '../api/endpoints'
+import { projectsApi, ticketsApi, aiApi } from '../api/endpoints'
 import { ApiError } from '../api/client'
+import { useAiStatus } from '../ai/useAiStatus'
 import { Modal } from '../components/Modal'
 import { StatusBadge, PriorityBadge } from '../components/StatusBadge'
 import { formatDateTime } from '../components/format'
@@ -95,15 +96,32 @@ function CreateTicketModal({
 }) {
   const [projects, setProjects] = useState<Project[]>([])
   const [projectId, setProjectId] = useState('')
+  const aiStatus = useAiStatus()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState('Medium')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [suggesting, setSuggesting] = useState(false)
+  const [suggestionReason, setSuggestionReason] = useState<string | null>(null)
 
   useEffect(() => {
     projectsApi.list().then(setProjects).catch(() => setError('Could not load your projects.'))
   }, [])
+
+  const suggestPriority = async () => {
+    setSuggesting(true)
+    setSuggestionReason(null)
+    try {
+      const result = await aiApi.suggestPriority(title, description)
+      setPriority(result.priority)
+      setSuggestionReason(result.reason)
+    } catch {
+      setSuggestionReason(null)
+    } finally {
+      setSuggesting(false)
+    }
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -139,7 +157,19 @@ function CreateTicketModal({
           <input id="ticket-title" value={title} onChange={(e) => setTitle(e.target.value)} required />
         </div>
         <div className="field">
-          <label htmlFor="ticket-priority">Priority</label>
+          <div className="row between">
+            <label htmlFor="ticket-priority">Priority</label>
+            {aiStatus?.available && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={suggestPriority}
+                disabled={suggesting || !title.trim()}
+              >
+                {suggesting ? '[ thinking… ]' : '[ suggest ]'}
+              </button>
+            )}
+          </div>
           <select id="ticket-priority" value={priority} onChange={(e) => setPriority(e.target.value)}>
             {PRIORITIES.map((p) => (
               <option key={p} value={p}>
@@ -147,6 +177,7 @@ function CreateTicketModal({
               </option>
             ))}
           </select>
+          {suggestionReason && <p className="muted" style={{ margin: '0.4rem 0 0', fontSize: '0.8rem' }}>{suggestionReason}</p>}
         </div>
         <div className="field">
           <label htmlFor="ticket-desc">Description</label>

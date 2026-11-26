@@ -26,6 +26,11 @@ pipeline.
   storage abstraction that swaps local disk for Azure Blob Storage.
 - **Support tickets** — raise tickets, hold a threaded conversation, and move
   them through an Open → In&nbsp;Progress → Resolved → Closed workflow.
+- **Local AI assist** — summarise a ticket thread, draft a consultant reply,
+  suggest a ticket's priority, and generate a client-facing project digest.
+  Runs on a local Qwen model via Ollama (no API keys, no data leaving the
+  machine) behind an `IChatModel` abstraction that swaps to Azure OpenAI in
+  production. The UI degrades gracefully when the model is offline.
 
 ## Tech stack
 
@@ -34,6 +39,7 @@ pipeline.
 | Backend  | ASP.NET Core 11 Web API (C#), Clean Architecture         |
 | Data     | Entity Framework Core — SQLite locally, Azure SQL-ready  |
 | Auth     | ASP.NET Core Identity + JWT bearer tokens                |
+| AI       | Local Qwen via Ollama (`IChatModel`, Azure OpenAI-ready) |
 | Frontend | React 19 + TypeScript (Vite), React Router               |
 | Testing  | xUnit (in-memory SQLite integration tests)               |
 | CI       | GitHub Actions                                           |
@@ -81,6 +87,19 @@ npm run dev
 
 The app starts on <http://localhost:5173> and proxies API calls to the backend.
 
+### 3. (Optional) Enable local AI
+
+The AI features use a local model via [Ollama](https://ollama.com). Without it
+the app runs fine — the AI controls simply show as offline.
+
+```bash
+ollama serve           # start the local model server
+ollama pull qwen2.5:1.5b
+```
+
+The backend auto-detects Ollama at `http://localhost:11434`; the model tag is
+configurable under the `Ai` section of `appsettings.json`.
+
 ### Demo accounts
 
 Both use the password `Passw0rd!`:
@@ -109,6 +128,7 @@ Backend settings live in `backend/src/ClientPortal.Api/appsettings.json`:
   placeholder; override it via environment variables or Azure Key Vault in
   production.
 - `FileStorage:LocalPath` — where uploads are stored in development.
+- `Ai` — `Endpoint`, `Model` and `MaxTokens` for the local Ollama backend.
 
 The frontend reads an optional `VITE_API_URL` (defaults to same-origin, which
 the dev proxy handles).

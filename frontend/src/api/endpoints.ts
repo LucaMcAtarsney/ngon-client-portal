@@ -1,9 +1,11 @@
 import type {
+  AiStatus,
   AuthResponse,
   ClientSummary,
   Comment,
   DashboardSummary,
   DocumentItem,
+  PrioritySuggestion,
   Project,
   Ticket,
   TicketDetail,
@@ -69,4 +71,16 @@ export const documentsApi = {
 
 export const dashboardApi = {
   summary: () => api.get<DashboardSummary>('/api/dashboard/summary'),
+}
+
+export const aiApi = {
+  status: () => api.get<AiStatus>('/api/ai/status'),
+  ticketSummary: (id: string, onChunk: (t: string) => void, signal?: AbortSignal) =>
+    api.stream(`/api/ai/tickets/${id}/summary`, onChunk, signal),
+  draftReply: (id: string, onChunk: (t: string) => void, signal?: AbortSignal) =>
+    api.stream(`/api/ai/tickets/${id}/draft-reply`, onChunk, signal),
+  projectDigest: (id: string, onChunk: (t: string) => void, signal?: AbortSignal) =>
+    api.stream(`/api/ai/projects/${id}/digest`, onChunk, signal),
+  suggestPriority: (title: string, description: string) =>
+    api.post<PrioritySuggestion>('/api/ai/suggest-priority', { title, description }),
 }

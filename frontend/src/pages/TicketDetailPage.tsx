@@ -1,8 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ticketsApi } from '../api/endpoints'
+import { ticketsApi, aiApi } from '../api/endpoints'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { AiPanel } from '../ai/AiPanel'
+import { useAiStatus } from '../ai/useAiStatus'
 import { StatusBadge, PriorityBadge } from '../components/StatusBadge'
 import { formatDateTime } from '../components/format'
 import type { TicketDetail } from '../types'
@@ -13,10 +15,13 @@ const TICKET_STATUSES = ['Open', 'InProgress', 'Resolved', 'Closed']
 export function TicketDetailPage() {
   const { id = '' } = useParams()
   const { user, isConsultant } = useAuth()
+  const aiStatus = useAiStatus()
   const [detail, setDetail] = useState<TicketDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [comment, setComment] = useState('')
   const [posting, setPosting] = useState(false)
+  const [drafting, setDrafting] = useState(false)
+  const draftAbort = useRef<AbortController | null>(null)
 
   const load = () => ticketsApi.get(id).then(setDetail).catch(() => setError('Could not load this ticket.'))
 
@@ -51,6 +56,20 @@ export function TicketDetailPage() {
       await load()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not update status.')
+    }
+  }
+
+  const draftWithAi = async () => {
+    setComment('')
+    setDrafting(true)
+    const controller = new AbortController()
+    draftAbort.current = controller
+    try {
+      await aiApi.draftReply(id, (chunk) => setComment((prev) => prev + chunk), controller.signal)
+    } catch {
+      if (!controller.signal.aborted) setError('The assistant could not draft a reply.')
+    } finally {
+      setDrafting(false)
     }
   }
 
@@ -92,6 +111,8 @@ export function TicketDetailPage() {
         </div>
       )}
 
+      <AiPanel action="Summarise thread" run={(onChunk, signal) => aiApi.ticketSummary(id, onChunk, signal)} />
+
       <div className="card">
         <h3>Conversation</h3>
         {comments.length === 0 ? (
@@ -117,8 +138,15 @@ export function TicketDetailPage() {
             placeholder="Write a reply…"
             rows={3}
           />
-          <div className="row" style={{ justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-            <button type="submit" className="btn btn-primary" disabled={posting || !comment.trim()}>
+          <div className="row between" style={{ marginTop: '0.5rem' }}>
+            {isConsultant && aiStatus?.available ? (
+              <button type="button" className="btn-ghost" onClick={draftWithAi} disabled={drafting}>
+                {drafting ? '[ drafting… ]' : '[ draft with AI ]'}
+              </button>
+            ) : (
+              <span />
+            )}
+            <button type="submit" className="btn btn-primary" disabled={posting || drafting || !comment.trim()}>
               {posting ? 'Posting…' : 'Post comment'}
             </button>
           </div>

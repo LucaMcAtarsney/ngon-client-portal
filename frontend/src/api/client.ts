@@ -65,6 +65,34 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return (await response.json()) as T
 }
 
+async function streamText(
+  path: string,
+  onChunk: (text: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const headers: Record<string, string> = {}
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  const response = await fetch(`${baseUrl}${path}`, { headers, signal })
+
+  if (response.status === 401) {
+    setToken(null)
+    throw new ApiError(401, 'Your session has expired. Please sign in again.')
+  }
+  if (!response.ok || !response.body) {
+    throw new ApiError(response.status, 'The assistant could not complete that request.')
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    onChunk(decoder.decode(value, { stream: true }))
+  }
+}
+
 async function requestBlob(path: string): Promise<Blob> {
   const headers: Record<string, string> = {}
   const token = getToken()
@@ -101,5 +129,7 @@ export const api = {
   postForm: <T>(path: string, form: FormData) =>
     request<T>(path, { method: 'POST', body: form, raw: true }),
   getBlob: (path: string) => requestBlob(path),
+  stream: (path: string, onChunk: (text: string) => void, signal?: AbortSignal) =>
+    streamText(path, onChunk, signal),
   baseUrl,
 }

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { documentsApi, projectsApi } from '../api/endpoints'
+import { documentsApi, projectsApi, aiApi } from '../api/endpoints'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { AiPanel } from '../ai/AiPanel'
 import { Modal } from '../components/Modal'
 import { StatusBadge } from '../components/StatusBadge'
 import { formatDate, formatDateTime, formatBytes } from '../components/format'
@@ -60,6 +61,8 @@ export function ProjectDetailPage() {
           <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{project.description}</p>
         </div>
       )}
+
+      <AiPanel action="Generate status digest" run={(onChunk, signal) => aiApi.projectDigest(id, onChunk, signal)} />
 
       <DocumentsPanel
         projectId={id}
