@@ -20,9 +20,10 @@
 .sidebar .brand {
   border: none;
   display: block;
-  /* Top padding tuned so the wordmark's baseline lines up with the page <h1>
-     (which sits at the content's 2rem top padding but renders much larger). */
-  padding: 2.5rem 1.25rem 1.25rem;
+  /* Top padding aligns the wordmark baseline with the page <h1>; the bottom
+     padding makes this divider land on the same line as the page header's
+     bottom rule (title + subtitle) on the standard pages. */
+  padding: 2.5rem 1.25rem 2.95rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
