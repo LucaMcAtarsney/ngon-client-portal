@@ -1,6 +1,6 @@
-# Client Portal — Frontend
+# Ngon Client Portal — Frontend
 
-React 19 + TypeScript single-page app (Vite) for the Client Portal.
+React 19 + TypeScript single-page app (Vite) for the Ngon Client Portal.
 
 ```bash
 npm install

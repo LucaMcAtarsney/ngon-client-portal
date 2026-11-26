@@ -44,7 +44,7 @@ export function LoginPage() {
     <div className="login-page">
       <div className="login-card card">
         <div className="login-brand">
-          <span className="brand-mark">◆</span> Client Portal
+          <span className="brand-mark">◆</span> Ngon Client Portal
         </div>
         <h1>{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
         <p className="muted">
@@ -105,7 +105,7 @@ export function LoginPage() {
         <div className="demo-box">
           <span className="muted">Demo accounts (password <code>Passw0rd!</code>):</span>
           <div className="row wrap" style={{ marginTop: '0.5rem', gap: '0.5rem' }}>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('consultant@truenorthit.co.uk')}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('consultant@ngon.co.uk')}>
               Consultant
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('client@acme.com')}>

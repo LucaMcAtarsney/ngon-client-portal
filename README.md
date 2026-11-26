@@ -1,4 +1,4 @@
-# Client Portal
+# Ngon Client Portal
 
 ![CI](https://github.com/LucaMcAtarsney/client-portal/actions/workflows/ci.yml/badge.svg)
 
@@ -87,7 +87,7 @@ Both use the password `Passw0rd!`:
 
 | Role       | Email                           |
 |------------|---------------------------------|
-| Consultant | `consultant@truenorthit.co.uk`  |
+| Consultant | `consultant@ngon.co.uk`         |
 | Client     | `client@acme.com`               |
 
 Or register a new Client account from the login screen.

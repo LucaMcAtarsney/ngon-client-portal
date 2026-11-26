@@ -15,7 +15,7 @@ namespace ClientPortal.Infrastructure.Persistence;
 /// </summary>
 public static class DbSeeder
 {
-    public const string DemoConsultantEmail = "consultant@truenorthit.co.uk";
+    public const string DemoConsultantEmail = "consultant@ngon.co.uk";
     public const string DemoClientEmail = "client@acme.com";
     public const string DemoPassword = "Passw0rd!";
 
