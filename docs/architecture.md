@@ -112,6 +112,26 @@ Documents store only a `StorageKey`; the bytes live behind `IFileStorage`.
 development. Swapping to Azure Blob Storage in production means adding one
 `AzureBlobFileStorage` implementation and a DI line — no application changes.
 
+## Local AI
+
+AI features (ticket summaries, draft replies, suggested priorities, project
+digests) sit behind two layers:
+
+- **`IChatModel`** (application) — a low-level chat abstraction with one-shot and
+  streaming completions. The only implementation here is `OllamaChatModel`,
+  which talks to a local [Ollama](https://ollama.com) server running a small
+  Qwen model. In production this is the single seam you swap for an Azure OpenAI
+  implementation — nothing else changes.
+- **`IAiAssistant`** (application) — the feature layer. It gathers domain context
+  (a ticket thread, a project's data), **enforces the same row-level access
+  rules** as the rest of the app, builds the prompt, and returns a streamed
+  response.
+
+The API streams tokens to the browser as `text/plain`, which the SPA renders
+incrementally into a terminal-style panel. If Ollama isn't running, the status
+probe reports unavailable and the UI hides the AI controls — the portal works
+exactly as before. No data leaves the machine.
+
 ## Testing
 
 `ClientPortal.Tests` (xUnit) covers domain defaults, JWT claim mapping, and the
@@ -134,4 +154,5 @@ limitation before runtime).
 | SQLite via EF Core        | Azure SQL (change the connection string) |
 | `LocalFileStorage`        | Azure Blob Storage (`IFileStorage`)  |
 | JWT signing key in config | Azure Key Vault / app settings       |
+| Local Ollama + Qwen       | Azure OpenAI (swap `IChatModel`)     |
 | GitHub Actions            | Azure DevOps Pipelines or the same   |
