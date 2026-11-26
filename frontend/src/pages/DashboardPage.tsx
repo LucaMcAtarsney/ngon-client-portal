@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { dashboardApi } from '../api/endpoints'
 import { useAuth } from '../auth/AuthContext'
 import { StatusBadge, PriorityBadge } from '../components/StatusBadge'
-import { formatDateTime } from '../components/format'
+import { formatDate } from '../components/format'
 import type { DashboardSummary } from '../types'
 import './dashboard.css'
 
@@ -23,11 +23,13 @@ export function DashboardPage() {
   if (!summary) return <div className="empty">Loading dashboard…</div>
 
   const stats = [
-    { label: 'Projects', value: summary.totalProjects },
-    { label: 'Active', value: summary.activeProjects },
-    { label: 'Open tickets', value: summary.openTickets },
-    { label: 'Documents', value: summary.totalDocuments },
+    { label: 'projects', value: summary.totalProjects },
+    { label: 'active', value: summary.activeProjects },
+    { label: 'open tickets', value: summary.openTickets },
+    { label: 'documents', value: summary.totalDocuments },
   ]
+
+  const statusTotal = summary.projectsByStatus.reduce((sum, r) => sum + r.count, 0)
 
   return (
     <div className="stack">
@@ -51,15 +53,20 @@ export function DashboardPage() {
 
       <div className="dashboard-columns">
         <div className="card">
-          <h3>Projects by status</h3>
+          <h3 className="card-title">Projects by status</h3>
           {summary.projectsByStatus.length === 0 ? (
             <p className="muted">No projects yet.</p>
           ) : (
             <div className="status-list">
               {summary.projectsByStatus.map((row) => (
-                <div key={row.status} className="row between status-row">
-                  <StatusBadge value={row.status} />
-                  <strong>{row.count}</strong>
+                <div key={row.status} className="status-row">
+                  <div className="row between">
+                    <StatusBadge value={row.status} />
+                    <strong>{row.count}</strong>
+                  </div>
+                  <div className="status-bar">
+                    <span style={{ width: `${statusTotal ? (row.count / statusTotal) * 100 : 0}%` }} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -67,28 +74,28 @@ export function DashboardPage() {
         </div>
 
         <div className="card">
-          <div className="row between">
+          <div className="row between card-title">
             <h3>Recent tickets</h3>
-            <Link to="/tickets">View all</Link>
+            <Link to="/tickets">view all</Link>
           </div>
           {summary.recentTickets.length === 0 ? (
             <p className="muted">No tickets raised yet.</p>
           ) : (
-            <table className="table">
-              <tbody>
-                {summary.recentTickets.map((t) => (
-                  <tr key={t.id}>
-                    <td>
-                      <Link to={`/tickets/${t.id}`}>{t.title}</Link>
-                      <div className="muted" style={{ fontSize: '0.78rem' }}>{t.projectName}</div>
-                    </td>
-                    <td><PriorityBadge value={t.priority} /></td>
-                    <td><StatusBadge value={t.status} /></td>
-                    <td className="muted" style={{ fontSize: '0.78rem' }}>{formatDateTime(t.updatedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="ticket-feed">
+              {summary.recentTickets.map((t) => (
+                <li key={t.id} className="ticket-feed-item">
+                  <Link to={`/tickets/${t.id}`} className="ticket-feed-main">
+                    <span className="ticket-feed-title">{t.title}</span>
+                    <span className="ticket-feed-sub muted">{t.projectName}</span>
+                  </Link>
+                  <div className="ticket-feed-meta">
+                    <PriorityBadge value={t.priority} />
+                    <StatusBadge value={t.status} />
+                    <span className="ticket-feed-date muted">{formatDate(t.updatedAt)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>

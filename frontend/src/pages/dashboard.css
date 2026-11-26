@@ -32,23 +32,87 @@
   align-items: start;
 }
 
+/* Shared card title spacing so headings breathe above their content. */
+.card-title {
+  margin-bottom: 1rem;
+}
+
 .status-list {
-  margin-top: 0.9rem;
   display: flex;
   flex-direction: column;
+  gap: 1rem;
 }
 .status-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--line);
-}
-.status-row:first-child {
-  border-top: none;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 .status-row strong {
   font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.status-bar {
+  height: 3px;
+  background: var(--line);
+}
+.status-bar span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  min-width: 2px;
+}
+
+/* Recent-tickets feed: aligned rows, meta cluster pinned right. */
+.ticket-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ticket-feed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.ticket-feed-item:first-child {
+  border-top: none;
+}
+.ticket-feed-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  border: none;
+}
+.ticket-feed-main:hover {
+  text-decoration: none;
+}
+.ticket-feed-title {
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ticket-feed-main:hover .ticket-feed-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ticket-feed-sub {
+  font-size: 0.78rem;
+}
+.ticket-feed-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-shrink: 0;
+}
+.ticket-feed-date {
+  font-size: 0.78rem;
+  white-space: nowrap;
 }
 
 @media (max-width: 52rem) {
