@@ -34,7 +34,7 @@ export function TicketsPage() {
           <h1>Support tickets</h1>
           <p className="muted">Questions and issues across your engagements.</p>
         </div>
-        <button className="btn" onClick={() => setCreating(true)}>
+        <button className="btn btn-primary" onClick={() => setCreating(true)}>
           + Raise ticket
         </button>
       </div>
@@ -55,7 +55,7 @@ export function TicketsPage() {
             </thead>
             <tbody>
               {tickets.map((t) => (
-                <tr key={t.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/tickets/${t.id}`)}>
+                <tr key={t.id} className="row-link" onClick={() => navigate(`/tickets/${t.id}`)}>
                   <td>
                     <strong>{t.title}</strong>
                     <div className="muted" style={{ fontSize: '0.78rem' }}>
@@ -157,7 +157,7 @@ function CreateTicketModal({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="btn" disabled={submitting}>
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
             {submitting ? 'Submitting…' : 'Raise ticket'}
           </button>
         </div>

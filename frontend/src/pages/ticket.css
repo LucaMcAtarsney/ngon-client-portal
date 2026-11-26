@@ -2,31 +2,32 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  margin: 0.75rem 0 1.25rem;
+  margin: 1rem 0 1.5rem;
 }
 
 .comment {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-left-width: 2px;
   padding: 0.75rem 0.9rem;
-  background: var(--surface-muted);
   max-width: 85%;
 }
+/* Own messages: aligned right and marked by an inverted edge, not colour. */
 .comment-mine {
   align-self: flex-end;
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  border-left-width: 1px;
+  border-right-width: 2px;
+  border-right-color: var(--fg);
 }
 
 .comment-meta {
   display: flex;
   gap: 0.6rem;
   align-items: baseline;
-  font-size: 0.82rem;
-  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
 }
 .comment-meta .muted {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
 }
 
 .comment-body {
@@ -36,6 +37,6 @@
 }
 
 .comment-form {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   padding-top: 1rem;
 }

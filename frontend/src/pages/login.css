@@ -4,56 +4,72 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  background: var(--bg);
+}
+
+.login-toggle {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
 }
 
 .login-card {
   width: 100%;
-  max-width: 400px;
-  padding: 2rem;
+  max-width: 24rem;
+  border: 1px solid var(--line-strong);
+  padding: 2rem 1.75rem;
 }
 
 .login-brand {
   font-weight: 700;
-  font-size: 1.1rem;
-  margin-bottom: 1.25rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.5rem;
+}
+.login-brand .brand-path {
+  color: var(--dim);
+  font-weight: 400;
 }
 
 .login-card h1 {
-  font-size: 1.45rem;
+  font-size: 1.35rem;
+}
+
+.login-card > p {
+  margin: 0.4rem 0 0;
+  color: var(--dim);
+  font-size: 0.85rem;
 }
 
 .login-card form {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }
 
 .login-switch {
-  text-align: center;
-  font-size: 0.88rem;
-  margin: 1.1rem 0 0;
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--dim);
 }
 
 .link-button {
   background: none;
   border: none;
-  color: var(--primary);
+  border-bottom: 1px solid var(--line);
   font: inherit;
-  font-weight: 600;
+  color: var(--fg);
   cursor: pointer;
   padding: 0;
+  transition: border-color 120ms ease;
 }
 .link-button:hover {
-  text-decoration: underline;
+  border-color: var(--fg);
 }
 
 .demo-box {
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.82rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
 }
 .demo-box code {
-  background: var(--surface-muted);
-  padding: 0.1rem 0.35rem;
-  border-radius: 5px;
+  color: var(--fg);
 }

@@ -118,7 +118,7 @@ export function TicketDetailPage() {
             rows={3}
           />
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-            <button type="submit" className="btn" disabled={posting || !comment.trim()}>
+            <button type="submit" className="btn btn-primary" disabled={posting || !comment.trim()}>
               {posting ? 'Posting…' : 'Post comment'}
             </button>
           </div>
