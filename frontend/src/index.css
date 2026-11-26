@@ -238,6 +238,13 @@ select {
   color: var(--invert-fg);
   opacity: 0.8;
 }
+/* Chips would otherwise blend into the inverted row — force them to outlines. */
+.table tbody tr.row-link:hover .chip,
+.table tbody tr.row-link:focus-within .chip {
+  background: transparent;
+  color: var(--invert-fg);
+  border-color: var(--invert-fg);
+}
 /* Right-aligned numeric columns. */
 .table th.num,
 .table td.num {
