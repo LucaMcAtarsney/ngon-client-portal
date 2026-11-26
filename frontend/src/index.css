@@ -5,10 +5,10 @@
 :root {
   --bg: #000000;
   --fg: #f2f2f2;
-  --dim: #a8a8a8;
-  --faint: rgba(255, 255, 255, 0.5);
-  --line: rgba(255, 255, 255, 0.22);
-  --line-strong: rgba(255, 255, 255, 0.45);
+  --dim: #b7b7b7;
+  --faint: rgba(255, 255, 255, 0.6);
+  --line: rgba(255, 255, 255, 0.26);
+  --line-strong: rgba(255, 255, 255, 0.5);
   --invert-bg: #f2f2f2;
   --invert-fg: #000000;
   color-scheme: dark;
@@ -22,10 +22,10 @@
 :root.light-mode {
   --bg: #ffffff;
   --fg: #0d0d0d;
-  --dim: #565656;
-  --faint: rgba(0, 0, 0, 0.5);
-  --line: rgba(0, 0, 0, 0.24);
-  --line-strong: rgba(0, 0, 0, 0.5);
+  --dim: #4a4a4a;
+  --faint: rgba(0, 0, 0, 0.55);
+  --line: rgba(0, 0, 0, 0.26);
+  --line-strong: rgba(0, 0, 0, 0.52);
   --invert-bg: #0d0d0d;
   --invert-fg: #ffffff;
   color-scheme: light;
@@ -238,11 +238,20 @@ select {
   color: var(--invert-fg);
   opacity: 0.8;
 }
+/* Right-aligned numeric columns. */
+.table th.num,
+.table td.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---- Chips: bordered status/priority tokens ---- */
 .chip {
-  display: inline-block;
-  padding: 0.15rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  padding: 0.3rem 0.6rem;
   border: 1px solid var(--line-strong);
   font-size: 0.72rem;
   letter-spacing: 0.04em;

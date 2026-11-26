@@ -143,7 +143,7 @@ function DocumentsPanel({
           <thead>
             <tr>
               <th>File</th>
-              <th>Size</th>
+              <th className="num">Size</th>
               <th>Uploaded by</th>
               <th>Date</th>
               <th></th>
@@ -153,7 +153,7 @@ function DocumentsPanel({
             {documents.map((d) => (
               <tr key={d.id}>
                 <td><strong>{d.fileName}</strong></td>
-                <td className="muted">{formatBytes(d.sizeBytes)}</td>
+                <td className="num muted">{formatBytes(d.sizeBytes)}</td>
                 <td className="muted">{d.uploadedByName}</td>
                 <td className="muted">{formatDateTime(d.createdAt)}</td>
                 <td>

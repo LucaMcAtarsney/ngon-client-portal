@@ -52,7 +52,7 @@ export function InvoicesPage() {
                 {isConsultant && <th>Client</th>}
                 <th>Project</th>
                 <th>Due</th>
-                <th>Total</th>
+                <th className="num">Total</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -63,7 +63,7 @@ export function InvoicesPage() {
                   {isConsultant && <td className="muted">{inv.clientName}</td>}
                   <td className="muted">{inv.projectName}</td>
                   <td className="muted">{formatDate(inv.dueDate)}</td>
-                  <td>{formatCurrency(inv.total)}</td>
+                  <td className="num">{formatCurrency(inv.total)}</td>
                   <td><StatusBadge value={inv.isOverdue ? 'Overdue' : inv.status} /></td>
                 </tr>
               ))}
