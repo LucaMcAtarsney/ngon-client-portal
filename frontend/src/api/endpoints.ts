@@ -1,0 +1,62 @@
+import type {
+  AuthResponse,
+  ClientSummary,
+  Comment,
+  DashboardSummary,
+  DocumentItem,
+  Project,
+  Ticket,
+  TicketDetail,
+  User,
+} from '../types'
+import { api } from './client'
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    api.post<AuthResponse>('/api/auth/login', { email, password }),
+  register: (input: { email: string; password: string; displayName: string; companyName?: string }) =>
+    api.post<AuthResponse>('/api/auth/register', input),
+  me: () => api.get<User>('/api/auth/me'),
+}
+
+export const projectsApi = {
+  list: () => api.get<Project[]>('/api/projects'),
+  get: (id: string) => api.get<Project>(`/api/projects/${id}`),
+  create: (input: {
+    name: string
+    description: string
+    clientUserId: string
+    startDate: string
+    targetEndDate?: string | null
+  }) => api.post<Project>('/api/projects', input),
+  update: (id: string, input: { name: string; description: string; status: string; targetEndDate?: string | null }) =>
+    api.put<Project>(`/api/projects/${id}`, input),
+  clients: () => api.get<ClientSummary[]>('/api/users/clients'),
+}
+
+export const ticketsApi = {
+  list: (projectId?: string) =>
+    api.get<Ticket[]>(`/api/tickets${projectId ? `?projectId=${projectId}` : ''}`),
+  get: (id: string) => api.get<TicketDetail>(`/api/tickets/${id}`),
+  create: (input: { projectId: string; title: string; description: string; priority: string }) =>
+    api.post<Ticket>('/api/tickets', input),
+  updateStatus: (id: string, status: string) =>
+    api.put<Ticket>(`/api/tickets/${id}/status`, { status }),
+  addComment: (id: string, body: string) =>
+    api.post<Comment>(`/api/tickets/${id}/comments`, { body }),
+}
+
+export const documentsApi = {
+  list: (projectId: string) => api.get<DocumentItem[]>(`/api/documents?projectId=${projectId}`),
+  upload: (projectId: string, file: File) => {
+    const form = new FormData()
+    form.append('projectId', projectId)
+    form.append('file', file)
+    return api.postForm<DocumentItem>('/api/documents', form)
+  },
+  downloadUrl: (id: string) => `${api.baseUrl}/api/documents/${id}/download`,
+}
+
+export const dashboardApi = {
+  summary: () => api.get<DashboardSummary>('/api/dashboard/summary'),
+}
