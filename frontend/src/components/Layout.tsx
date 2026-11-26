@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ThemeToggle } from './ThemeToggle'
+import { AssistantWidget } from '../ai/AssistantWidget'
 import './layout.css'
 
 export function Layout() {
@@ -57,6 +58,8 @@ export function Layout() {
       <main className="app-main">
         <Outlet />
       </main>
+
+      <AssistantWidget />
     </div>
   )
 }
