@@ -45,7 +45,7 @@ export function ClientsPage() {
                 <th>Name</th>
                 <th>Company</th>
                 <th>Email</th>
-                <th>Projects</th>
+                <th className="num">Projects</th>
               </tr>
             </thead>
             <tbody>
@@ -54,7 +54,7 @@ export function ClientsPage() {
                   <td><strong>{c.displayName}</strong></td>
                   <td className="muted">{c.companyName ?? '—'}</td>
                   <td className="muted">{c.email}</td>
-                  <td>{c.projectCount}</td>
+                  <td className="num">{c.projectCount}</td>
                 </tr>
               ))}
             </tbody>

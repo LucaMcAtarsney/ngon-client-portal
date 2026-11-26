@@ -52,8 +52,8 @@ export function ProjectsPage() {
                 {isConsultant && <th>Client</th>}
                 <th>Status</th>
                 <th>Start</th>
-                <th>Docs</th>
-                <th>Open tickets</th>
+                <th className="num">Docs</th>
+                <th className="num">Open tickets</th>
               </tr>
             </thead>
             <tbody>
@@ -63,8 +63,8 @@ export function ProjectsPage() {
                   {isConsultant && <td>{p.clientName}</td>}
                   <td><StatusBadge value={p.status} /></td>
                   <td className="muted">{formatDate(p.startDate)}</td>
-                  <td>{p.documentCount}</td>
-                  <td>{p.openTicketCount}</td>
+                  <td className="num">{p.documentCount}</td>
+                  <td className="num">{p.openTicketCount}</td>
                 </tr>
               ))}
             </tbody>
