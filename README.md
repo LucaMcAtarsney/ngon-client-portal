@@ -36,6 +36,9 @@ pipeline.
   Runs on a local Qwen model via Ollama (no API keys, no data leaving the
   machine) behind an `IChatModel` abstraction that swaps to Azure OpenAI in
   production. The UI degrades gracefully when the model is offline.
+- **Ask ngon** — a floating in-app assistant that answers questions about using
+  the portal *and* about your own data (grounded in a role-scoped snapshot of
+  your projects, tickets, invoices and clients), streamed from the local model.
 
 ## Tech stack
 
@@ -99,7 +102,7 @@ the app runs fine — the AI controls simply show as offline.
 
 ```bash
 ollama serve           # start the local model server
-ollama pull qwen2.5:1.5b
+ollama pull qwen2.5:3b
 ```
 
 The backend auto-detects Ollama at `http://localhost:11434`; the model tag is

@@ -107,4 +107,9 @@ export const aiApi = {
     api.stream(`/api/ai/projects/${id}/digest`, onChunk, signal),
   suggestPriority: (title: string, description: string) =>
     api.post<PrioritySuggestion>('/api/ai/suggest-priority', { title, description }),
+  chat: (
+    messages: { role: 'user' | 'assistant'; content: string }[],
+    onChunk: (t: string) => void,
+    signal?: AbortSignal,
+  ) => api.streamPost('/api/ai/chat', { messages }, onChunk, signal),
 }

@@ -69,12 +69,20 @@ async function streamText(
   path: string,
   onChunk: (text: string) => void,
   signal?: AbortSignal,
+  body?: unknown,
 ): Promise<void> {
   const headers: Record<string, string> = {}
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
-  const response = await fetch(`${baseUrl}${path}`, { headers, signal })
+  const init: RequestInit = { headers, signal }
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    init.method = 'POST'
+    init.body = JSON.stringify(body)
+  }
+
+  const response = await fetch(`${baseUrl}${path}`, init)
 
   if (response.status === 401) {
     setToken(null)
@@ -131,5 +139,7 @@ export const api = {
   getBlob: (path: string) => requestBlob(path),
   stream: (path: string, onChunk: (text: string) => void, signal?: AbortSignal) =>
     streamText(path, onChunk, signal),
+  streamPost: (path: string, body: unknown, onChunk: (text: string) => void, signal?: AbortSignal) =>
+    streamText(path, onChunk, signal, body),
   baseUrl,
 }

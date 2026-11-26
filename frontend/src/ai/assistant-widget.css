@@ -1,0 +1,129 @@
+.assistant-root {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+/* Floating action button */
+.assistant-fab {
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border: 1px solid var(--invert-bg);
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 150ms ease, background 120ms ease, color 120ms ease;
+  align-self: flex-end;
+}
+.assistant-fab:hover {
+  transform: translateY(-1px);
+}
+.assistant-fab.is-open {
+  background: var(--bg);
+  color: var(--fg);
+  border-color: var(--line-strong);
+}
+
+/* Chat panel */
+.assistant-panel {
+  width: min(92vw, 23rem);
+  height: min(70vh, 30rem);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.assistant-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+.assistant-title {
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.assistant-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg);
+  display: inline-block;
+  animation: assistant-pulse 1.6s ease-in-out infinite;
+}
+@keyframes assistant-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.assistant-thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.assistant-msg {
+  max-width: 85%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.assistant-msg--assistant {
+  align-self: flex-start;
+  border-left: 2px solid var(--fg);
+}
+.assistant-msg--user {
+  align-self: flex-end;
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+  border-color: var(--invert-bg);
+}
+
+.assistant-cursor {
+  animation: assistant-blink 1s step-end infinite;
+}
+@keyframes assistant-blink {
+  50% { opacity: 0; }
+}
+
+.assistant-input {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  padding: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+.assistant-input textarea {
+  flex: 1;
+  min-height: 2.4rem;
+  max-height: 7rem;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-fab,
+  .assistant-dot,
+  .assistant-cursor {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,3 +1,5 @@
+using ClientPortal.Application.Ai;
+
 namespace ClientPortal.Application.Common.Interfaces;
 
 /// <summary>
@@ -15,4 +17,7 @@ public interface IChatModel
 
     /// <summary>Streams the completion as incremental text deltas.</summary>
     IAsyncEnumerable<string> StreamAsync(string systemPrompt, string userPrompt, CancellationToken ct = default);
+
+    /// <summary>Streams a reply for a full message list (system + conversation).</summary>
+    IAsyncEnumerable<string> StreamChatAsync(IReadOnlyList<ChatMessage> messages, CancellationToken ct = default);
 }

@@ -38,6 +38,22 @@ public class AiController : ApiControllerBase
     public async Task<ActionResult<PrioritySuggestion>> SuggestPriority(SuggestPriorityRequest request, CancellationToken ct) =>
         Ok(await _ai.SuggestPriorityAsync(request.Title, request.Description, ct));
 
+    /// <summary>Streams a reply from the in-app "ask ngon" assistant.</summary>
+    [HttpPost("chat")]
+    public async Task Chat(AssistantChatRequest request, CancellationToken ct)
+    {
+        var chunks = await _ai.StreamAssistantReplyAsync(request.Messages, CurrentUserId, IsConsultant, ct);
+
+        Response.ContentType = "text/plain; charset=utf-8";
+        Response.Headers.CacheControl = "no-cache";
+
+        await foreach (var chunk in chunks.WithCancellation(ct))
+        {
+            await Response.WriteAsync(chunk, ct);
+            await Response.Body.FlushAsync(ct);
+        }
+    }
+
     private async Task StreamOrNotFound(Task<IAsyncEnumerable<string>?> source, CancellationToken ct)
     {
         var chunks = await source;
