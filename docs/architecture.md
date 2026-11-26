@@ -1,7 +1,7 @@
 # Architecture
 
-This document explains how the Client Portal is put together and the reasoning
-behind the main decisions.
+This document explains how the Ngon Client Portal is put together and the
+reasoning behind the main decisions.
 
 ## Goals
 
