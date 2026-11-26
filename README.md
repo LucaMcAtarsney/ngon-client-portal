@@ -20,6 +20,8 @@ pipeline.
   and **Consultant**, with row-level access control (clients only ever see
   their own data).
 - **Dashboard** — role-scoped KPIs, project-status breakdown and recent tickets.
+- **Client management** — consultants onboard and manage client accounts from a
+  dedicated directory, and drill into each client's engagements.
 - **Projects** — consultants create and manage engagements for clients; clients
   track status and dates.
 - **Documents** — upload, list and download files per engagement, behind a
