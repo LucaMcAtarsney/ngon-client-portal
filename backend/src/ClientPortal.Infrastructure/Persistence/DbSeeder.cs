@@ -1,0 +1,119 @@
+using ClientPortal.Domain.Common;
+using ClientPortal.Domain.Entities;
+using ClientPortal.Domain.Enums;
+using ClientPortal.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ClientPortal.Infrastructure.Persistence;
+
+/// <summary>
+/// Applies pending migrations and seeds roles, demo accounts and sample data so
+/// the portal is explorable immediately after a clone. Idempotent: safe to run
+/// on every startup.
+/// </summary>
+public static class DbSeeder
+{
+    public const string DemoConsultantEmail = "consultant@ngon.co.uk";
+    public const string DemoClientEmail = "client@acme.com";
+    public const string DemoPassword = "Passw0rd!";
+
+    public static async Task SeedAsync(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var sp = scope.ServiceProvider;
+
+        var db = sp.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+
+        var roleManager = sp.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = sp.GetRequiredService<UserManager<ApplicationUser>>();
+
+        foreach (var role in Roles.All)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+                await roleManager.CreateAsync(new IdentityRole(role));
+        }
+
+        var consultant = await EnsureUserAsync(
+            userManager, DemoConsultantEmail, "Alex Consultant", company: null, Roles.Consultant);
+
+        var client = await EnsureUserAsync(
+            userManager, DemoClientEmail, "Jordan Client", company: "Acme Ltd", Roles.Client);
+
+        if (await db.Projects.AnyAsync())
+            return;
+
+        var website = new Project
+        {
+            Name = "Acme Customer Portal",
+            Description = "Greenfield customer self-service portal built on the Azure stack.",
+            Status = ProjectStatus.Active,
+            ClientUserId = client.Id,
+            StartDate = new DateOnly(2026, 9, 1),
+            TargetEndDate = new DateOnly(2027, 2, 28)
+        };
+
+        var migration = new Project
+        {
+            Name = "Dynamics 365 CE Migration",
+            Description = "Migrate legacy CRM data into Dynamics 365 Customer Engagement.",
+            Status = ProjectStatus.Planning,
+            ClientUserId = client.Id,
+            StartDate = new DateOnly(2027, 1, 15)
+        };
+
+        website.Documents.Add(new Document
+        {
+            FileName = "statement-of-work.pdf",
+            ContentType = "application/pdf",
+            SizeBytes = 184_320,
+            StorageKey = "seed/statement-of-work.pdf",
+            UploadedByUserId = consultant.Id
+        });
+
+        var ticket = new SupportTicket
+        {
+            Title = "SSO login returns 500 on first attempt",
+            Description = "Occasionally the first login after deployment fails, second succeeds.",
+            Status = TicketStatus.InProgress,
+            Priority = TicketPriority.High,
+            CreatedByUserId = client.Id
+        };
+        ticket.Comments.Add(new TicketComment
+        {
+            AuthorUserId = consultant.Id,
+            Body = "Thanks for flagging — looks like a cold-start on the token cache. Investigating."
+        });
+        website.Tickets.Add(ticket);
+
+        db.Projects.AddRange(website, migration);
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task<ApplicationUser> EnsureUserAsync(
+        UserManager<ApplicationUser> userManager,
+        string email,
+        string displayName,
+        string? company,
+        string role)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is not null)
+            return user;
+
+        user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true,
+            DisplayName = displayName,
+            CompanyName = company
+        };
+
+        await userManager.CreateAsync(user, DemoPassword);
+        await userManager.AddToRoleAsync(user, role);
+        return user;
+    }
+}
