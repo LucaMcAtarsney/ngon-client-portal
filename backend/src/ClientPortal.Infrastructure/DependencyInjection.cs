@@ -1,8 +1,11 @@
 using ClientPortal.Application.Common.Interfaces;
+using ClientPortal.Application.Documents;
 using ClientPortal.Application.Projects;
 using ClientPortal.Application.Tickets;
+using ClientPortal.Infrastructure.Documents;
 using ClientPortal.Infrastructure.Identity;
 using ClientPortal.Infrastructure.Projects;
+using ClientPortal.Infrastructure.Storage;
 using ClientPortal.Infrastructure.Tickets;
 using ClientPortal.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -39,8 +42,12 @@ public static class DependencyInjection
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddScoped<ITokenService, TokenService>();
+        services.Configure<LocalFileStorageOptions>(configuration.GetSection(LocalFileStorageOptions.SectionName));
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<ITicketService, TicketService>();
+        services.AddScoped<IDocumentService, DocumentService>();
 
         return services;
     }
