@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using ClientPortal.Application.Ai;
 using ClientPortal.Application.Common.Interfaces;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Infrastructure.Ai;
@@ -91,6 +92,23 @@ public class AiAssistantTests : IDisposable
         Assert.Equal("Medium", suggestion.Priority);
     }
 
+    [Fact]
+    public async Task Assistant_reply_grounds_prompt_with_help_and_scoped_data()
+    {
+        var assistant = CreateAssistant();
+        var conversation = new[] { new ChatMessage("user", "how many tickets do I have?") };
+
+        var stream = await assistant.StreamAssistantReplyAsync(conversation, ClientA, isConsultant: false);
+        await foreach (var _ in stream) { /* drain */ }
+
+        var messages = _chat.LastChatMessages!;
+        Assert.Equal("system", messages[0].Role);
+        Assert.Contains("Ngon Client Portal", messages[0].Content);
+        Assert.Contains("Login fails", messages[0].Content); // the client's own ticket is in the snapshot
+        Assert.Equal("user", messages[^1].Role);
+        Assert.Equal("how many tickets do I have?", messages[^1].Content);
+    }
+
     public void Dispose()
     {
         _db.Dispose();
@@ -101,6 +119,7 @@ public class AiAssistantTests : IDisposable
     {
         public bool Available { get; set; } = true;
         public string CompletionResponse { get; set; } = "Medium\nRoutine request.";
+        public IReadOnlyList<ClientPortal.Application.Ai.ChatMessage>? LastChatMessages { get; private set; }
 
         public Task<bool> IsAvailableAsync(CancellationToken ct = default) => Task.FromResult(Available);
 
@@ -112,6 +131,15 @@ public class AiAssistantTests : IDisposable
         {
             yield return "summary ";
             yield return "text";
+            await Task.CompletedTask;
+        }
+
+        public async IAsyncEnumerable<string> StreamChatAsync(
+            IReadOnlyList<ClientPortal.Application.Ai.ChatMessage> messages,
+            [EnumeratorCancellation] CancellationToken ct = default)
+        {
+            LastChatMessages = messages;
+            yield return "ok";
             await Task.CompletedTask;
         }
     }
