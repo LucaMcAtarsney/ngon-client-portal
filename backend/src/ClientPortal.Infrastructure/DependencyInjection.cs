@@ -1,5 +1,7 @@
 using ClientPortal.Application.Common.Interfaces;
+using ClientPortal.Application.Projects;
 using ClientPortal.Infrastructure.Identity;
+using ClientPortal.Infrastructure.Projects;
 using ClientPortal.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +37,7 @@ public static class DependencyInjection
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IProjectService, ProjectService>();
 
         return services;
     }
