@@ -1,32 +1,24 @@
-const statusColors: Record<string, string> = {
-  // Project statuses
-  Planning: 'badge-gray',
-  Active: 'badge-blue',
-  OnHold: 'badge-amber',
-  Completed: 'badge-green',
-  Cancelled: 'badge-red',
-  // Ticket statuses
-  Open: 'badge-blue',
-  InProgress: 'badge-amber',
-  Resolved: 'badge-green',
-  Closed: 'badge-gray',
-}
-
-const priorityColors: Record<string, string> = {
-  Low: 'badge-gray',
-  Medium: 'badge-blue',
-  High: 'badge-amber',
-  Critical: 'badge-red',
-}
+// Monochrome chips. Emphasis encodes meaning where colour can't:
+// solid (inverted) = needs attention, outline = in flight, dim = settled.
+const solidStatuses = new Set(['Active', 'Open', 'Critical', 'High'])
+const dimStatuses = new Set(['Completed', 'Closed', 'Resolved', 'Cancelled', 'Low', 'OnHold', 'Planning'])
 
 function humanize(value: string): string {
-  return value.replace(/([a-z])([A-Z])/g, '$1 $2')
+  return value
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+}
+
+function chipClass(value: string): string {
+  if (solidStatuses.has(value)) return 'chip chip-solid'
+  if (dimStatuses.has(value)) return 'chip chip-dim'
+  return 'chip'
 }
 
 export function StatusBadge({ value }: { value: string }) {
-  return <span className={`badge ${statusColors[value] ?? 'badge-gray'}`}>{humanize(value)}</span>
+  return <span className={chipClass(value)}>{humanize(value)}</span>
 }
 
 export function PriorityBadge({ value }: { value: string }) {
-  return <span className={`badge ${priorityColors[value] ?? 'badge-gray'}`}>{value}</span>
+  return <span className={chipClass(value)}>{humanize(value)}</span>
 }
