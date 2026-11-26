@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ThemeToggle } from './ThemeToggle'
+import { NavDrawer } from './NavDrawer'
 import './layout.css'
 
 export function Layout() {
   const { user, isConsultant, logout } = useAuth()
   const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const handleLogout = () => {
     logout()
@@ -16,20 +19,22 @@ export function Layout() {
     <div className="app-shell">
       <header className="app-header">
         <div className="app-header-inner">
-          <NavLink to="/" className="brand" end>
-            <span className="brand-name">ngon</span>
-            <span className="brand-path">/client-portal</span>
-          </NavLink>
-
-          <nav className="app-nav">
-            <NavLink to="/" end>
-              dashboard
+          <div className="header-left">
+            <button
+              className={`menu-btn ${menuOpen ? 'is-open' : ''}`}
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Toggle navigation"
+              aria-expanded={menuOpen}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+            <NavLink to="/" className="brand" end>
+              <span className="brand-name">ngon</span>
+              <span className="brand-path">/client-portal</span>
             </NavLink>
-            <NavLink to="/projects">projects</NavLink>
-            <NavLink to="/tickets">tickets</NavLink>
-            <NavLink to="/invoices">invoices</NavLink>
-            {isConsultant && <NavLink to="/clients">clients</NavLink>}
-          </nav>
+          </div>
 
           <div className="app-user">
             <span className="app-user-name">
@@ -43,6 +48,9 @@ export function Layout() {
           </div>
         </div>
       </header>
+
+      <NavDrawer open={menuOpen} onClose={() => setMenuOpen(false)} isConsultant={isConsultant} />
+
       <main className="app-main">
         <Outlet />
       </main>
