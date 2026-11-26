@@ -1,7 +1,9 @@
 using ClientPortal.Application.Common.Interfaces;
+using ClientPortal.Application.Dashboard;
 using ClientPortal.Application.Documents;
 using ClientPortal.Application.Projects;
 using ClientPortal.Application.Tickets;
+using ClientPortal.Infrastructure.Dashboard;
 using ClientPortal.Infrastructure.Documents;
 using ClientPortal.Infrastructure.Identity;
 using ClientPortal.Infrastructure.Projects;
@@ -48,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<ITicketService, TicketService>();
         services.AddScoped<IDocumentService, DocumentService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         return services;
     }
