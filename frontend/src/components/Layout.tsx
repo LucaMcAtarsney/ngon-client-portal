@@ -16,7 +16,7 @@ export function Layout() {
       <header className="app-header">
         <div className="app-header-inner">
           <div className="brand">
-            <span className="brand-mark">◆</span> Client Portal
+            <span className="brand-mark">◆</span> Ngon Client Portal
           </div>
           <nav className="app-nav">
             <NavLink to="/" end>

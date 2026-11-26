@@ -44,7 +44,7 @@ export function LoginPage() {
     <div className="login-page">
       <div className="login-card card">
         <div className="login-brand">
-          <span className="brand-mark">◆</span> Client Portal
+          <span className="brand-mark">◆</span> Ngon Client Portal
         </div>
         <h1>{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
         <p className="muted">
