@@ -39,12 +39,6 @@ export function NavDrawer({
     <>
       <div className={`drawer-backdrop ${open ? 'open' : ''}`} onClick={onClose} aria-hidden />
       <aside className={`nav-drawer ${open ? 'open' : ''}`} aria-hidden={!open}>
-        <div className="drawer-head">
-          <span className="drawer-title muted">navigation</span>
-          <button className="btn-ghost" onClick={onClose} aria-label="Close menu">
-            [ close ]
-          </button>
-        </div>
         <nav className="drawer-nav">
           {items.map((item, i) => (
             <NavLink

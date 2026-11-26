@@ -5,7 +5,7 @@
 .app-header {
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: 50; /* stays above the drawer + scrim so the toggle is always usable */
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
@@ -94,7 +94,8 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  /* A true scrim: always darkens the content regardless of theme. */
+  background: rgba(0, 0, 0, 0.5);
   opacity: 0;
   pointer-events: none;
   transition: opacity 240ms ease;
@@ -110,33 +111,22 @@
   left: 0;
   bottom: 0;
   z-index: 45;
-  width: min(82vw, 17rem);
+  width: min(80vw, 15.5rem);
+  /* Sit below the header bar so content/drawer rules never collide at the top. */
+  padding-top: 3.5rem;
   background: var(--bg);
   border-right: 1px solid var(--line-strong);
   transform: translateX(-100%);
   transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
 }
 .nav-drawer.open {
   transform: translateX(0);
 }
 
-.drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.15rem 1.25rem;
-  border-bottom: 1px solid var(--line);
-}
-.drawer-title {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-}
-
 .drawer-nav {
   display: flex;
   flex-direction: column;
+  border-top: 1px solid var(--line);
 }
 
 .drawer-link {
@@ -160,6 +150,12 @@
 .drawer-slash {
   color: var(--faint);
 }
+/* Active route marker. Declared before :hover so hover still wins the colour
+   (otherwise the active link would be text-on-same-colour when hovered). */
+.drawer-link.active {
+  color: var(--fg);
+  box-shadow: inset 2px 0 0 var(--fg);
+}
 .drawer-link:hover,
 .drawer-link:focus-visible {
   background: var(--invert-bg);
@@ -171,10 +167,6 @@
 .drawer-link:focus-visible .drawer-slash {
   color: var(--invert-fg);
   opacity: 0.6;
-}
-.drawer-link.active {
-  color: var(--fg);
-  box-shadow: inset 2px 0 0 var(--fg);
 }
 
 /* Page header: title block + optional action, divided by a hairline. */
