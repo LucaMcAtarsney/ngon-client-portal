@@ -79,6 +79,16 @@ export interface ProjectStatusCount {
   count: number
 }
 
+export interface AiStatus {
+  available: boolean
+  model: string
+}
+
+export interface PrioritySuggestion {
+  priority: string
+  reason: string
+}
+
 export interface DashboardSummary {
   totalProjects: number
   activeProjects: number
