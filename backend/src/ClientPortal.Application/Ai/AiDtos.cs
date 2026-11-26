@@ -11,3 +11,11 @@ public record SuggestPriorityRequest
     public string Title { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
 }
+
+/// <summary>A single turn in an assistant conversation. Role is "user" or "assistant".</summary>
+public record ChatMessage(string Role, string Content);
+
+public record AssistantChatRequest
+{
+    public IReadOnlyList<ChatMessage> Messages { get; init; } = new List<ChatMessage>();
+}

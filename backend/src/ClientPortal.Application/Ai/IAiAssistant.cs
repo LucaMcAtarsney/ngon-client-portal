@@ -20,4 +20,11 @@ public interface IAiAssistant
 
     /// <summary>Suggests a priority (Low/Medium/High/Critical) for a new ticket.</summary>
     Task<PrioritySuggestion> SuggestPriorityAsync(string title, string description, CancellationToken ct = default);
+
+    /// <summary>
+    /// Streams a reply from the in-app "ask ngon" assistant. The conversation is
+    /// grounded with portal help and a snapshot of the user's own data (scoped by role).
+    /// </summary>
+    Task<IAsyncEnumerable<string>> StreamAssistantReplyAsync(
+        IReadOnlyList<ChatMessage> conversation, string userId, bool isConsultant, CancellationToken ct = default);
 }
