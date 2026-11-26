@@ -1,0 +1,144 @@
+using ClientPortal.Application.Invoices;
+using ClientPortal.Domain.Entities;
+using ClientPortal.Domain.Enums;
+using ClientPortal.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace ClientPortal.Infrastructure.Invoices;
+
+public class InvoiceService : IInvoiceService
+{
+    private readonly AppDbContext _db;
+
+    public InvoiceService(AppDbContext db) => _db = db;
+
+    public async Task<IReadOnlyList<InvoiceDto>> GetInvoicesAsync(string userId, bool isConsultant)
+    {
+        var query = _db.Invoices
+            .Include(i => i.Project)
+            .Include(i => i.Lines)
+            .AsQueryable();
+
+        if (!isConsultant)
+            query = query.Where(i => i.ClientUserId == userId);
+
+        var invoices = (await query.ToListAsync())
+            .OrderByDescending(i => i.CreatedAt)
+            .ToList();
+
+        var names = await GetClientNamesAsync(invoices.Select(i => i.ClientUserId));
+        return invoices.Select(i => Map(i, Lookup(names, i.ClientUserId))).ToList();
+    }
+
+    public async Task<InvoiceDetailDto?> GetInvoiceAsync(Guid id, string userId, bool isConsultant)
+    {
+        var invoice = await _db.Invoices
+            .Include(i => i.Project)
+            .Include(i => i.Lines)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (invoice is null || (!isConsultant && invoice.ClientUserId != userId))
+            return null;
+
+        var names = await GetClientNamesAsync(new[] { invoice.ClientUserId });
+        var lines = invoice.Lines
+            .OrderBy(l => l.CreatedAt)
+            .Select(l => new InvoiceLineDto(l.Id, l.Description, l.Quantity, l.UnitPrice, l.LineTotal))
+            .ToList();
+
+        return new InvoiceDetailDto(Map(invoice, Lookup(names, invoice.ClientUserId)), invoice.Notes, lines);
+    }
+
+    public async Task<InvoiceDto?> CreateAsync(CreateInvoiceRequest request)
+    {
+        var project = await _db.Projects.FirstOrDefaultAsync(p => p.Id == request.ProjectId);
+        if (project is null)
+            return null;
+
+        var invoice = new Invoice
+        {
+            Number = await NextNumberAsync(),
+            ProjectId = project.Id,
+            ClientUserId = project.ClientUserId,
+            Status = InvoiceStatus.Draft,
+            IssueDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            DueDate = request.DueDate,
+            Notes = request.Notes,
+            Project = project,
+        };
+
+        foreach (var line in request.Lines)
+        {
+            invoice.Lines.Add(new InvoiceLineItem
+            {
+                Description = line.Description,
+                Quantity = line.Quantity,
+                UnitPrice = line.UnitPrice,
+            });
+        }
+
+        _db.Invoices.Add(invoice);
+        await _db.SaveChangesAsync();
+
+        var names = await GetClientNamesAsync(new[] { invoice.ClientUserId });
+        return Map(invoice, Lookup(names, invoice.ClientUserId));
+    }
+
+    public async Task<InvoiceDto?> UpdateStatusAsync(Guid id, string status)
+    {
+        var invoice = await _db.Invoices
+            .Include(i => i.Project)
+            .Include(i => i.Lines)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (invoice is null)
+            return null;
+
+        if (!Enum.TryParse<InvoiceStatus>(status, ignoreCase: true, out var parsed))
+            throw new ArgumentException($"Unknown invoice status '{status}'.");
+
+        invoice.Status = parsed;
+        await _db.SaveChangesAsync();
+
+        var names = await GetClientNamesAsync(new[] { invoice.ClientUserId });
+        return Map(invoice, Lookup(names, invoice.ClientUserId));
+    }
+
+    private async Task<string> NextNumberAsync()
+    {
+        var count = await _db.Invoices.CountAsync();
+        return $"INV-{count + 1:D4}";
+    }
+
+    private async Task<Dictionary<string, string>> GetClientNamesAsync(IEnumerable<string> userIds)
+    {
+        var ids = userIds.Distinct().ToList();
+        return await _db.Users
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName);
+    }
+
+    private static string Lookup(IReadOnlyDictionary<string, string> names, string userId) =>
+        names.TryGetValue(userId, out var name) ? name : "Unknown client";
+
+    private static InvoiceDto Map(Invoice i, string clientName)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var isOverdue = i.Status == InvoiceStatus.Sent && i.DueDate < today;
+
+        return new InvoiceDto(
+            i.Id,
+            i.Number,
+            i.ProjectId,
+            i.Project?.Name ?? string.Empty,
+            i.ClientUserId,
+            clientName,
+            i.Status.ToString(),
+            isOverdue,
+            i.IssueDate,
+            i.DueDate,
+            i.Total,
+            i.Lines.Count,
+            i.CreatedAt);
+    }
+}

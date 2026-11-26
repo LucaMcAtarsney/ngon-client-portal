@@ -7,6 +7,8 @@ import type {
   Comment,
   DashboardSummary,
   DocumentItem,
+  Invoice,
+  InvoiceDetail,
   PrioritySuggestion,
   Project,
   Ticket,
@@ -76,6 +78,19 @@ export const documentsApi = {
     link.remove()
     URL.revokeObjectURL(url)
   },
+}
+
+export const invoicesApi = {
+  list: () => api.get<Invoice[]>('/api/invoices'),
+  get: (id: string) => api.get<InvoiceDetail>(`/api/invoices/${id}`),
+  create: (input: {
+    projectId: string
+    dueDate: string
+    notes?: string
+    lines: { description: string; quantity: number; unitPrice: number }[]
+  }) => api.post<Invoice>('/api/invoices', input),
+  updateStatus: (id: string, status: string) =>
+    api.put<Invoice>(`/api/invoices/${id}/status`, { status }),
 }
 
 export const dashboardApi = {

@@ -28,6 +28,9 @@ pipeline.
   storage abstraction that swaps local disk for Azure Blob Storage.
 - **Support tickets** — raise tickets, hold a threaded conversation, and move
   them through an Open → In&nbsp;Progress → Resolved → Closed workflow.
+- **Invoices** — consultants raise itemised invoices against an engagement with
+  a Draft → Sent → Paid workflow (overdue derived from the due date); clients
+  view their own. Each invoice has a printable / save-to-PDF sheet.
 - **Local AI assist** — summarise a ticket thread, draft a consultant reply,
   suggest a ticket's priority, and generate a client-facing project digest.
   Runs on a local Qwen model via Ollama (no API keys, no data leaving the

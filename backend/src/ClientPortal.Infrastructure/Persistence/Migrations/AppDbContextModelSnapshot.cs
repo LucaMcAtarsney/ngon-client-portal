@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126090548_InitialCreate";
+    public override string LastMigrationId => "20261126135209_AddInvoices";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -62,6 +62,88 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ProjectId");
 
                 b.ToTable("Documents");
+            });
+
+        modelBuilder.Entity("ClientPortal.Domain.Entities.Invoice", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ClientUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly>("DueDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly>("IssueDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Notes")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Number")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ClientUserId");
+
+                b.HasIndex("Number")
+                    .IsUnique();
+
+                b.HasIndex("ProjectId");
+
+                b.ToTable("Invoices");
+            });
+
+        modelBuilder.Entity("ClientPortal.Domain.Entities.InvoiceLineItem", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("InvoiceId")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InvoiceId");
+
+                b.ToTable("InvoiceLineItems");
             });
 
         modelBuilder.Entity("ClientPortal.Domain.Entities.Project", b =>
@@ -392,6 +474,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Project");
             });
 
+        modelBuilder.Entity("ClientPortal.Domain.Entities.Invoice", b =>
+            {
+                b.HasOne("ClientPortal.Domain.Entities.Project", "Project")
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Project");
+            });
+
+        modelBuilder.Entity("ClientPortal.Domain.Entities.InvoiceLineItem", b =>
+            {
+                b.HasOne("ClientPortal.Domain.Entities.Invoice", "Invoice")
+                    .WithMany("Lines")
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Invoice");
+            });
+
         modelBuilder.Entity("ClientPortal.Domain.Entities.SupportTicket", b =>
             {
                 b.HasOne("ClientPortal.Domain.Entities.Project", "Project")
@@ -463,6 +567,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("ClientPortal.Domain.Entities.Invoice", b =>
+            {
+                b.Navigation("Lines");
             });
 
         modelBuilder.Entity("ClientPortal.Domain.Entities.Project", b =>

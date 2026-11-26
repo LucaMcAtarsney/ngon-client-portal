@@ -1,0 +1,125 @@
+/* Create modal — line-item editor */
+.invoice-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.invoice-line {
+  display: grid;
+  grid-template-columns: 1fr 4.5rem 7rem 1.5rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+.invoice-total-row {
+  padding: 0.75rem 0;
+  margin-bottom: 0.5rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Detail — the invoice sheet */
+.invoice-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.invoice-sheet {
+  padding: 2rem;
+}
+
+.invoice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.invoice-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.invoice-brand .brand-path {
+  color: var(--dim);
+  font-weight: 400;
+}
+.invoice-head-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.invoice-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+.invoice-meta span {
+  font-size: 0.75rem;
+}
+.invoice-meta p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.invoice-lines-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.invoice-total-label {
+  color: var(--dim);
+  border-top: 2px solid var(--line-strong);
+}
+.invoice-total-amount {
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-top: 2px solid var(--line-strong);
+}
+
+.invoice-notes {
+  margin-top: 1.5rem;
+}
+.invoice-notes span {
+  font-size: 0.75rem;
+}
+.invoice-notes p {
+  margin: 0.3rem 0 0;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 40rem) {
+  .invoice-meta {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .invoice-line {
+    grid-template-columns: 1fr 3.5rem 5.5rem 1.5rem;
+  }
+}
+
+/* Print: show only the invoice sheet, in black on white. */
+@media print {
+  .app-header,
+  .invoice-actions-bar {
+    display: none !important;
+  }
+  .app-main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .invoice-sheet {
+    border: none;
+    padding: 0;
+  }
+  :root {
+    --bg: #ffffff;
+    --fg: #000000;
+    --dim: #444444;
+    --line: rgba(0, 0, 0, 0.3);
+    --line-strong: rgba(0, 0, 0, 0.6);
+  }
+}
