@@ -35,6 +35,19 @@ export interface ClientSummary {
   email: string
 }
 
+export interface ClientListItem {
+  id: string
+  displayName: string
+  companyName: string | null
+  email: string
+  projectCount: number
+}
+
+export interface ClientDetail {
+  client: ClientListItem
+  projects: Project[]
+}
+
 export interface Ticket {
   id: string
   projectId: string
