@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../api/client'
+import { ThemeToggle } from '../components/ThemeToggle'
 import './login.css'
 
 export function LoginPage() {
@@ -42,12 +43,16 @@ export function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-card card">
+      <div className="login-toggle">
+        <ThemeToggle />
+      </div>
+      <div className="login-card">
         <div className="login-brand">
-          <span className="brand-mark">◆</span> Ngon Client Portal
+          <span className="brand-name">ngon</span>
+          <span className="brand-path">/client-portal</span>
         </div>
         <h1>{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
-        <p className="muted">
+        <p>
           {mode === 'login'
             ? 'Access your engagements, documents and support tickets.'
             : 'Register as a client to get started.'}
@@ -83,7 +88,7 @@ export function LoginPage() {
 
           {error && <p className="error-text">{error}</p>}
 
-          <button className="btn" type="submit" disabled={submitting} style={{ width: '100%', justifyContent: 'center' }}>
+          <button className="btn btn-primary" type="submit" disabled={submitting} style={{ width: '100%', justifyContent: 'center' }}>
             {submitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
           </button>
         </form>
@@ -103,13 +108,13 @@ export function LoginPage() {
         </p>
 
         <div className="demo-box">
-          <span className="muted">Demo accounts (password <code>Passw0rd!</code>):</span>
-          <div className="row wrap" style={{ marginTop: '0.5rem', gap: '0.5rem' }}>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('consultant@ngon.co.uk')}>
-              Consultant
+          <span className="muted">Demo accounts — password <code>Passw0rd!</code></span>
+          <div className="row wrap-flex" style={{ marginTop: '0.6rem', gap: '0.5rem' }}>
+            <button type="button" className="btn btn-sm" onClick={() => fillDemo('consultant@ngon.co.uk')}>
+              [ consultant ]
             </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('client@acme.com')}>
-              Client
+            <button type="button" className="btn btn-sm" onClick={() => fillDemo('client@acme.com')}>
+              [ client ]
             </button>
           </div>
         </div>
