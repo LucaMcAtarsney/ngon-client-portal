@@ -8,7 +8,7 @@ on:
 
 jobs:
   backend:
-    name: Backend (build + test)
+    name: Backend (build + test + coverage)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -27,8 +27,23 @@ jobs:
       - name: Build
         run: dotnet build --no-restore --configuration Release
 
-      - name: Test
-        run: dotnet test --no-build --configuration Release --verbosity normal
+      - name: Test (unit + integration, with coverage)
+        run: >
+          dotnet test --no-build --configuration Release --verbosity normal
+          --collect:"XPlat Code Coverage" --results-directory ./TestResults
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          reportgenerator \
+            -reports:"./TestResults/**/coverage.cobertura.xml" \
+            -targetdir:"./coverage" \
+            -reporttypes:"TextSummary;MarkdownSummaryGithub"
+          cat ./coverage/Summary.txt
+          echo "## Backend coverage" >> "$GITHUB_STEP_SUMMARY"
+          cat ./coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
 
   frontend:
     name: Frontend (lint + build)
