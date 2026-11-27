@@ -1,0 +1,35 @@
+# Render blueprint for the backend API (Docker web service).
+# The React frontend deploys separately to Vercel (see vercel.json + DEPLOYMENT.md).
+#
+# Create → "Blueprint" in the Render dashboard, point it at this repo, then set
+# the Cors origin env var to your deployed Vercel URL.
+services:
+  - type: web
+    name: ngon-client-portal-api
+    runtime: docker
+    repo: https://github.com/LucaMcAtarsney/client-portal
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Signing key for JWTs — generated and kept by Render, never committed.
+      - key: Jwt__Key
+        generateValue: true
+      # Seed demo data on boot so the hosted demo is immediately usable.
+      - key: SeedOnStartup
+        value: "true"
+      # Set this to your Vercel URL (e.g. https://ngon-client-portal.vercel.app)
+      # in the Render dashboard so the SPA is allowed through CORS.
+      - key: Cors__AllowedOrigins__0
+        sync: false
+    # Notes:
+    # - The AI features need a local Ollama server, which isn't present here, so
+    #   they report "offline" and the UI hides them. Point `Ai__Endpoint` at a
+    #   hosted model to enable them.
+    # - The free plan uses an ephemeral filesystem; the SQLite database and
+    #   uploaded files reset on redeploy. Add a persistent disk or an Azure
+    #   SQL / Postgres connection string (ConnectionStrings__DefaultConnection)
+    #   for durable storage.
