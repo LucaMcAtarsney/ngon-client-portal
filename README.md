@@ -137,6 +137,10 @@ Backend settings live in `backend/src/ClientPortal.Api/appsettings.json`:
   production.
 - `FileStorage:LocalPath` — where uploads are stored in development.
 - `Ai` — `Endpoint`, `Model` and `MaxTokens` for the local Ollama backend.
+- `RateLimit` — `AiPerMinute` (per-user throttle on the AI endpoints) and
+  `AuthPerMinute` (per-IP throttle on login/register). Rejections return `429`
+  with a `Retry-After` header. The AI chat endpoint also caps conversation
+  length/size before the model is invoked.
 
 The frontend reads an optional `VITE_API_URL` (defaults to same-origin, which
 the dev proxy handles).

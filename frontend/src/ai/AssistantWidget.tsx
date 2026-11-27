@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { aiApi } from '../api/endpoints'
+import { ApiError } from '../api/client'
 import { useAiStatus } from './useAiStatus'
 import './assistant-widget.css'
 
@@ -52,12 +53,12 @@ export function AssistantWidget() {
           ),
         controller.signal,
       )
-    } catch {
+    } catch (err) {
       if (!controller.signal.aborted) {
+        const message =
+          err instanceof ApiError ? err.message : 'Sorry — I could not reach the model just now.'
         setMessages((prev) =>
-          prev.map((m, i) =>
-            i === prev.length - 1 ? { ...m, content: 'Sorry — I could not reach the model just now.' } : m,
-          ),
+          prev.map((m, i) => (i === prev.length - 1 ? { ...m, content: message } : m)),
         )
       }
     } finally {

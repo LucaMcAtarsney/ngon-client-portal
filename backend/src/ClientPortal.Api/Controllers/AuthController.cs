@@ -6,6 +6,7 @@ using ClientPortal.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ClientPortal.Api.Controllers;
 
@@ -23,6 +24,7 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>Registers a new client account and returns an access token.</summary>
+    [EnableRateLimiting("per-ip-auth")]
     [HttpPost("register")]
     public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
     {
@@ -47,6 +49,7 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>Authenticates with email + password and returns an access token.</summary>
+    [EnableRateLimiting("per-ip-auth")]
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
     {

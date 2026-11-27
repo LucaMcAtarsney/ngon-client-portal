@@ -8,7 +8,10 @@ public record PrioritySuggestion(string Priority, string Reason);
 
 public record SuggestPriorityRequest
 {
+    [System.ComponentModel.DataAnnotations.MaxLength(300)]
     public string Title { get; init; } = string.Empty;
+
+    [System.ComponentModel.DataAnnotations.MaxLength(4000)]
     public string Description { get; init; } = string.Empty;
 }
 

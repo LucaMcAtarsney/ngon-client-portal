@@ -1,8 +1,11 @@
+using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
 using ClientPortal.Infrastructure;
 using ClientPortal.Infrastructure.Identity;
 using ClientPortal.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -33,6 +36,49 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+
+// --- Rate limiting: throttle the expensive AI surface per-user and brute-force
+//     the auth surface per-IP. Rejections return 429 with a Retry-After header. ---
+var rateLimit = builder.Configuration.GetSection("RateLimit");
+var aiPerMinute = rateLimit.GetValue<int?>("AiPerMinute") ?? 10;
+var authPerMinute = rateLimit.GetValue<int?>("AuthPerMinute") ?? 5;
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, token) =>
+    {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString();
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsync(
+            "{\"message\":\"Too many requests. Please slow down and try again shortly.\"}", token);
+    };
+
+    options.AddPolicy("per-user-ai", httpContext =>
+    {
+        var key = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                  ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                  ?? "anonymous";
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = aiPerMinute,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        });
+    });
+
+    options.AddPolicy("per-ip-auth", httpContext =>
+    {
+        var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = authPerMinute,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        });
+    });
+});
 
 // --- CORS for the React dev server / deployed SPA ---
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
@@ -74,6 +120,7 @@ app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter(); // after auth so AI requests can be partitioned per user
 app.MapControllers();
 
 app.Run();

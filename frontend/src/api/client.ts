@@ -88,8 +88,11 @@ async function streamText(
     setToken(null)
     throw new ApiError(401, 'Your session has expired. Please sign in again.')
   }
+  if (response.status === 429) {
+    throw new ApiError(429, "You're sending requests too quickly — please wait a moment and try again.")
+  }
   if (!response.ok || !response.body) {
-    throw new ApiError(response.status, 'The assistant could not complete that request.')
+    throw new ApiError(response.status, await extractError(response))
   }
 
   const reader = response.body.getReader()
