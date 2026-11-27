@@ -53,7 +53,8 @@ pipeline.
 | CI       | GitHub Actions                                           |
 
 See [`docs/architecture.md`](docs/architecture.md) for the design and the
-reasoning behind it.
+reasoning behind it, and [`docs/deployment.md`](docs/deployment.md) for deploying
+the backend to Render and the frontend to Vercel.
 
 ## Repository layout
 
