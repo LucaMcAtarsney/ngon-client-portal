@@ -11,6 +11,13 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hosting platforms (Render, etc.) inject the port to listen on via PORT.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 builder.Services.AddControllers();
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -113,15 +120,31 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+}
+
+// Apply migrations on startup, and seed demo data when enabled. This keeps a
+// hosted demo (e.g. Render) populated even on an ephemeral filesystem; it is
+// idempotent and safe to run on every boot.
+if (app.Configuration.GetValue("SeedOnStartup", true))
+{
     await DbSeeder.SeedAsync(app.Services);
 }
 
-app.UseHttpsRedirection();
+// TLS is terminated by the platform proxy in production, so only redirect
+// locally where the HTTPS port is known.
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter(); // after auth so AI requests can be partitioned per user
 app.MapControllers();
+
+// A tiny health endpoint for platform health checks.
+app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
 app.Run();
 
