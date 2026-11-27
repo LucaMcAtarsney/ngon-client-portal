@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
 import { useAiStatus } from './useAiStatus'
+import { OfflineHint } from './OfflineHint'
 import './ai.css'
 
 interface AiPanelProps {
@@ -56,7 +57,7 @@ export function AiPanel({ action, run }: AiPanelProps) {
       </div>
       <div className="ai-body">
         {offline ? (
-          <p className="muted ai-hint">Model offline — start Ollama locally to enable the assistant.</p>
+          <OfflineHint compact />
         ) : error ? (
           <p className="error-text">{error}</p>
         ) : output ? (

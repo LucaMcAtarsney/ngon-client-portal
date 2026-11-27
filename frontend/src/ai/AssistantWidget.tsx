@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { aiApi } from '../api/endpoints'
 import { ApiError } from '../api/client'
 import { useAiStatus } from './useAiStatus'
+import { OfflineHint } from './OfflineHint'
 import './assistant-widget.css'
 
 interface Msg {
@@ -29,8 +30,7 @@ export function AssistantWidget() {
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  // Hide entirely when the local model isn't running — no dead affordance.
-  if (status && !status.available) return null
+  const offline = status != null && !status.available
 
   const send = async (e?: FormEvent) => {
     e?.preventDefault()
@@ -88,25 +88,31 @@ export function AssistantWidget() {
           </div>
 
           <div className="assistant-thread" ref={scrollRef}>
-            {messages.map((m, i) => (
-              <div key={i} className={`assistant-msg assistant-msg--${m.role}`}>
-                {m.content || (sending && i === messages.length - 1 ? <span className="assistant-cursor">▍</span> : '')}
-              </div>
-            ))}
+            {offline ? (
+              <OfflineHint />
+            ) : (
+              messages.map((m, i) => (
+                <div key={i} className={`assistant-msg assistant-msg--${m.role}`}>
+                  {m.content || (sending && i === messages.length - 1 ? <span className="assistant-cursor">▍</span> : '')}
+                </div>
+              ))
+            )}
           </div>
 
-          <form className="assistant-input" onSubmit={send}>
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              placeholder="Ask a question…"
-              rows={1}
-            />
-            <button type="submit" className="btn btn-primary btn-sm" disabled={sending || !input.trim()}>
-              send
-            </button>
-          </form>
+          {!offline && (
+            <form className="assistant-input" onSubmit={send}>
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onKeyDown}
+                placeholder="Ask a question…"
+                rows={1}
+              />
+              <button type="submit" className="btn btn-primary btn-sm" disabled={sending || !input.trim()}>
+                send
+              </button>
+            </form>
+          )}
         </div>
       )}
 
