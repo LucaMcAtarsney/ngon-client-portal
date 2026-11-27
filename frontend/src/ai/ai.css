@@ -65,3 +65,31 @@
     animation: none;
   }
 }
+
+/* Offline setup hint (shared by the inline panel and the floating widget). */
+.offline-hint {
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.offline-hint--compact {
+  font-size: 0.8rem;
+}
+.offline-hint-lead {
+  margin: 0 0 0.6rem;
+}
+.offline-hint-steps {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.offline-hint-steps code {
+  border: 1px solid var(--line);
+  padding: 0.05rem 0.35rem;
+  white-space: nowrap;
+}
+.offline-hint-foot {
+  margin: 0.7rem 0 0;
+  font-size: 0.78rem;
+}
