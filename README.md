@@ -49,7 +49,7 @@ pipeline.
 | Auth     | ASP.NET Core Identity + JWT bearer tokens                |
 | AI       | Local Qwen via Ollama (`IChatModel`, Azure OpenAI-ready) |
 | Frontend | React 19 + TypeScript (Vite), React Router               |
-| Testing  | xUnit (in-memory SQLite integration tests)               |
+| Testing  | xUnit — unit + full-pipeline integration tests (~84% line coverage) |
 | CI       | GitHub Actions                                           |
 
 See [`docs/architecture.md`](docs/architecture.md) for the design and the
@@ -126,6 +126,15 @@ Or register a new Client account from the login screen.
 cd backend
 dotnet test
 ```
+
+Two suites run:
+
+- **`ClientPortal.Tests`** — fast unit tests of the domain and application
+  services (against in-memory SQLite).
+- **`ClientPortal.IntegrationTests`** — boot the real API in-process with
+  `WebApplicationFactory` and drive it over HTTP, exercising the full pipeline:
+  authentication, role + row-level authorization, input validation and rate
+  limiting. CI collects coverage and prints a summary (~84% line coverage).
 
 ## Configuration
 
