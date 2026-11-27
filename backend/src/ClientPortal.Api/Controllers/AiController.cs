@@ -2,10 +2,12 @@ using ClientPortal.Application.Ai;
 using ClientPortal.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ClientPortal.Api.Controllers;
 
 [Authorize]
+[EnableRateLimiting("per-user-ai")]
 public class AiController : ApiControllerBase
 {
     private readonly IAiAssistant _ai;
@@ -40,8 +42,17 @@ public class AiController : ApiControllerBase
 
     /// <summary>Streams a reply from the in-app "ask ngon" assistant.</summary>
     [HttpPost("chat")]
+    [RequestSizeLimit(64_000)]
     public async Task Chat(AssistantChatRequest request, CancellationToken ct)
     {
+        var validationError = AiChatLimits.Validate(request.Messages);
+        if (validationError is not null)
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            await Response.WriteAsJsonAsync(new { message = validationError }, ct);
+            return;
+        }
+
         var chunks = await _ai.StreamAssistantReplyAsync(request.Messages, CurrentUserId, IsConsultant, ct);
 
         Response.ContentType = "text/plain; charset=utf-8";
