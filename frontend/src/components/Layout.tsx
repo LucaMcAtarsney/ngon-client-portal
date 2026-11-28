@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ThemeToggle } from './ThemeToggle'
+import { CommandPalette } from './CommandPalette'
 import { AssistantWidget } from '../ai/AssistantWidget'
 import './layout.css'
 
@@ -20,6 +21,14 @@ export function Layout() {
           <span className="brand-name">ngon</span>
           <span className="brand-path">/client-portal</span>
         </NavLink>
+
+        <button
+          className="sidebar-search"
+          onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
+        >
+          <span>search…</span>
+          <kbd>⌘K</kbd>
+        </button>
 
         <nav className="sidebar-nav">
           <NavLink to="/" className="side-link" end>
@@ -62,6 +71,7 @@ export function Layout() {
         <Outlet />
       </main>
 
+      <CommandPalette />
       <AssistantWidget />
     </div>
   )
