@@ -38,6 +38,8 @@ public class ProjectsController : ApiControllerBase
             ClientUserId = created.ClientUserId,
             LinkPath = $"/projects/{created.Id}",
         });
+        await Notifications.NotifyUserAsync(created.ClientUserId,
+            $"New engagement: '{created.Name}'", $"/projects/{created.Id}", CurrentUserId);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 

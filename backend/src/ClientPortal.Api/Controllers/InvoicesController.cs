@@ -41,6 +41,8 @@ public class InvoicesController : ApiControllerBase
             ClientUserId = created.ClientUserId,
             LinkPath = $"/invoices/{created.Id}",
         });
+        await Notifications.NotifyUserAsync(created.ClientUserId,
+            $"New invoice {created.Number}", $"/invoices/{created.Id}", CurrentUserId);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -61,6 +63,8 @@ public class InvoicesController : ApiControllerBase
             ClientUserId = updated.ClientUserId,
             LinkPath = $"/invoices/{updated.Id}",
         });
+        await Notifications.NotifyUserAsync(updated.ClientUserId,
+            $"Invoice {updated.Number} marked {updated.Status.ToLowerInvariant()}", $"/invoices/{updated.Id}", CurrentUserId);
         return Ok(updated);
     }
 }

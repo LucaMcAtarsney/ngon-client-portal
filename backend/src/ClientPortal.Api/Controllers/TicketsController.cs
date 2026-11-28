@@ -40,6 +40,8 @@ public class TicketsController : ApiControllerBase
             ClientUserId = created.ClientUserId,
             LinkPath = $"/tickets/{created.Id}",
         });
+        await Notifications.NotifyConsultantsAsync(
+            $"New ticket: '{created.Title}'", $"/tickets/{created.Id}", exceptUserId: CurrentUserId);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -60,6 +62,8 @@ public class TicketsController : ApiControllerBase
             ClientUserId = updated.ClientUserId,
             LinkPath = $"/tickets/{updated.Id}",
         });
+        await Notifications.NotifyUserAsync(updated.ClientUserId,
+            $"Ticket '{updated.Title}' is now {updated.Status.ToLowerInvariant()}", $"/tickets/{updated.Id}", CurrentUserId);
         return Ok(updated);
     }
 
@@ -68,6 +72,21 @@ public class TicketsController : ApiControllerBase
     public async Task<ActionResult<CommentDto>> AddComment(Guid id, AddCommentRequest request)
     {
         var comment = await _tickets.AddCommentAsync(id, request.Body, CurrentUserId, IsConsultant);
-        return comment is null ? NotFound() : Ok(comment);
+        if (comment is null)
+            return NotFound();
+
+        // Notify the other party of the new reply.
+        var detail = await _tickets.GetTicketAsync(id, CurrentUserId, IsConsultant);
+        if (detail is not null)
+        {
+            var link = $"/tickets/{id}";
+            var message = $"New reply on '{detail.Ticket.Title}'";
+            if (IsConsultant)
+                await Notifications.NotifyUserAsync(detail.Ticket.ClientUserId, message, link, CurrentUserId);
+            else
+                await Notifications.NotifyConsultantsAsync(message, link, exceptUserId: CurrentUserId);
+        }
+
+        return Ok(comment);
     }
 }

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ClientPortal.Application.Activity;
+using ClientPortal.Application.Notifications;
 using ClientPortal.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,4 +26,8 @@ public abstract class ApiControllerBase : ControllerBase
     protected Task RecordActivityAsync(RecordActivity activity) =>
         HttpContext.RequestServices.GetRequiredService<IActivityService>()
             .RecordAsync(CurrentUserId, activity);
+
+    /// <summary>Per-user notifications, resolved per-call like the activity recorder.</summary>
+    protected INotificationService Notifications =>
+        HttpContext.RequestServices.GetRequiredService<INotificationService>();
 }
