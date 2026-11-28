@@ -2,6 +2,7 @@ import type {
   ActivityItem,
   AiStatus,
   AuthResponse,
+  NotificationItem,
   ClientDetail,
   ClientListItem,
   ClientSummary,
@@ -111,6 +112,13 @@ export const dashboardApi = {
 
 export const activityApi = {
   recent: (limit = 50) => api.get<ActivityItem[]>(`/api/activity?limit=${limit}`),
+}
+
+export const notificationsApi = {
+  recent: (limit = 30) => api.get<NotificationItem[]>(`/api/notifications?limit=${limit}`),
+  unreadCount: () => api.get<{ count: number }>('/api/notifications/unread-count'),
+  markRead: (id: string) => api.post<void>(`/api/notifications/${id}/read`),
+  markAllRead: () => api.post<void>('/api/notifications/read-all'),
 }
 
 export const aiApi = {

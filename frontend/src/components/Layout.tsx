@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ThemeToggle } from './ThemeToggle'
 import { CommandPalette } from './CommandPalette'
+import { NotificationBell } from './NotificationBell'
 import { AssistantWidget } from '../ai/AssistantWidget'
 import './layout.css'
 
@@ -59,7 +60,10 @@ export function Layout() {
             <span className="muted">{isConsultant ? 'consultant' : (user?.companyName ?? 'client')}</span>
           </NavLink>
           <div className="row between">
-            <ThemeToggle />
+            <div className="row" style={{ gap: '0.9rem' }}>
+              <NotificationBell />
+              <ThemeToggle />
+            </div>
             <button className="btn-ghost" onClick={handleLogout}>
               [ sign out ]
             </button>

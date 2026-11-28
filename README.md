@@ -22,6 +22,9 @@ pipeline.
   password, and forgot/reset password (token emailed in production; surfaced
   in-app in development).
 - **Dashboard** — role-scoped KPIs, project-status breakdown and recent tickets.
+- **Notifications** — an in-app bell with an unread badge; users are alerted
+  when something relevant happens (a reply on your ticket, an invoice raised, a
+  status change), with deep links and mark-as-read.
 - **Client management** — consultants onboard and manage client accounts from a
   dedicated directory, and drill into each client's engagements.
 - **Projects** — consultants create and manage engagements for clients; clients
