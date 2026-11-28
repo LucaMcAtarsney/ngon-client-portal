@@ -54,10 +54,10 @@ export function Layout() {
         </nav>
 
         <div className="sidebar-foot">
-          <div className="sidebar-user">
+          <NavLink to="/settings" className="sidebar-user">
             <strong>{user?.displayName}</strong>
             <span className="muted">{isConsultant ? 'consultant' : (user?.companyName ?? 'client')}</span>
-          </div>
+          </NavLink>
           <div className="row between">
             <ThemeToggle />
             <button className="btn-ghost" onClick={handleLogout}>

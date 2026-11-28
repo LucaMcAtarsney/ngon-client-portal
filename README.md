@@ -18,7 +18,9 @@ pipeline.
 
 - **Authentication & roles** — register/login with JWT; two roles, **Client**
   and **Consultant**, with row-level access control (clients only ever see
-  their own data).
+  their own data). Self-service account management: edit profile, change
+  password, and forgot/reset password (token emailed in production; surfaced
+  in-app in development).
 - **Dashboard** — role-scoped KPIs, project-status breakdown and recent tickets.
 - **Client management** — consultants onboard and manage client accounts from a
   dedicated directory, and drill into each client's engagements.
