@@ -34,6 +34,9 @@ export function Layout() {
           <NavLink to="/invoices" className="side-link">
             <span className="side-slash">/</span>invoices
           </NavLink>
+          <NavLink to="/activity" className="side-link">
+            <span className="side-slash">/</span>activity
+          </NavLink>
           {isConsultant && (
             <NavLink to="/clients" className="side-link">
               <span className="side-slash">/</span>clients
