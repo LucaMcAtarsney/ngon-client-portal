@@ -9,6 +9,7 @@ interface AuthContextValue {
   isConsultant: boolean
   login: (email: string, password: string) => Promise<void>
   register: (input: { email: string; password: string; displayName: string; companyName?: string }) => Promise<void>
+  updateUser: (user: User) => void
   logout: () => void
 }
 
@@ -44,6 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const updateUser = useCallback((updated: User) => setUser(updated), [])
+
   const logout = useCallback(() => {
     setToken(null)
     setUser(null)
@@ -56,9 +59,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isConsultant: user?.roles.includes('Consultant') ?? false,
       login,
       register,
+      updateUser,
       logout,
     }),
-    [user, loading, login, register, logout],
+    [user, loading, login, register, updateUser, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

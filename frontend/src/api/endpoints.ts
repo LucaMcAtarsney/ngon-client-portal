@@ -24,6 +24,17 @@ export const authApi = {
   register: (input: { email: string; password: string; displayName: string; companyName?: string }) =>
     api.post<AuthResponse>('/api/auth/register', input),
   me: () => api.get<User>('/api/auth/me'),
+  forgotPassword: (email: string) =>
+    api.post<{ message: string; resetToken?: string }>('/api/auth/forgot-password', { email }),
+  resetPassword: (input: { email: string; token: string; newPassword: string }) =>
+    api.post<void>('/api/auth/reset-password', input),
+}
+
+export const accountApi = {
+  updateProfile: (input: { displayName: string; companyName?: string }) =>
+    api.put<User>('/api/account/profile', input),
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    api.post<void>('/api/account/change-password', input),
 }
 
 export const projectsApi = {
