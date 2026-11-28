@@ -5,6 +5,12 @@
     <ProjectReference Include="..\ClientPortal.Domain\ClientPortal.Domain.csproj" />
   </ItemGroup>
 
+  <!-- Needed for Identity's default token providers (password reset) and
+       Data Protection, which live in the ASP.NET Core shared framework. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
