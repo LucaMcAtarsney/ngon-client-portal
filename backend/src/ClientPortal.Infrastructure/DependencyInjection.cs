@@ -1,6 +1,7 @@
 using ClientPortal.Application.Activity;
 using ClientPortal.Application.Ai;
 using ClientPortal.Application.Common.Interfaces;
+using ClientPortal.Application.Notifications;
 using ClientPortal.Application.Dashboard;
 using ClientPortal.Application.Documents;
 using ClientPortal.Application.Invoices;
@@ -9,6 +10,7 @@ using ClientPortal.Application.Tickets;
 using ClientPortal.Application.Users;
 using ClientPortal.Infrastructure.Activity;
 using ClientPortal.Infrastructure.Ai;
+using ClientPortal.Infrastructure.Notifications;
 using ClientPortal.Infrastructure.Users;
 using ClientPortal.Infrastructure.Invoices;
 using ClientPortal.Infrastructure.Dashboard;
@@ -63,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<IInvoiceService, InvoiceService>();
         services.AddScoped<IActivityService, ActivityService>();
+        services.AddScoped<INotificationService, NotificationService>();
 
         // Local AI (Ollama-backed Qwen) behind an abstraction; swap IChatModel
         // for an Azure OpenAI implementation in production.

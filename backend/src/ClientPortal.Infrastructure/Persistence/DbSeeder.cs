@@ -108,6 +108,14 @@ public static class DbSeeder
         };
         db.Invoices.Add(invoice);
 
+        db.Notifications.Add(new Notification
+        {
+            RecipientUserId = client.Id,
+            Message = $"New invoice {invoice.Number}",
+            LinkPath = $"/invoices/{invoice.Id}",
+            CreatedAt = DateTimeOffset.UtcNow.AddDays(-1),
+        });
+
         db.ActivityEvents.AddRange(
             new ActivityEvent
             {
