@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using ClientPortal.Application.Activity;
 using ClientPortal.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ClientPortal.Api.Controllers;
 
@@ -14,4 +16,13 @@ public abstract class ApiControllerBase : ControllerBase
         ?? throw new InvalidOperationException("Authenticated request is missing a user id claim.");
 
     protected bool IsConsultant => User.IsInRole(Roles.Consultant);
+
+    /// <summary>
+    /// Appends an audit event for the acting user. Resolved per-call to keep
+    /// controller constructors unchanged; recording is best-effort and never
+    /// surfaces an error to the caller.
+    /// </summary>
+    protected Task RecordActivityAsync(RecordActivity activity) =>
+        HttpContext.RequestServices.GetRequiredService<IActivityService>()
+            .RecordAsync(CurrentUserId, activity);
 }

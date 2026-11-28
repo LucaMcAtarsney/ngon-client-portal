@@ -30,9 +30,18 @@ public class InvoicesController : ApiControllerBase
     public async Task<ActionResult<InvoiceDto>> Create(CreateInvoiceRequest request)
     {
         var created = await _invoices.CreateAsync(request);
-        return created is null
-            ? NotFound(new { message = "Project not found." })
-            : CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        if (created is null)
+            return NotFound(new { message = "Project not found." });
+
+        await RecordActivityAsync(new()
+        {
+            Action = "created",
+            EntityType = "Invoice",
+            Summary = $"raised invoice {created.Number}",
+            ClientUserId = created.ClientUserId,
+            LinkPath = $"/invoices/{created.Id}",
+        });
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     /// <summary>Transitions an invoice's status. Consultants only.</summary>
@@ -41,6 +50,17 @@ public class InvoicesController : ApiControllerBase
     public async Task<ActionResult<InvoiceDto>> UpdateStatus(Guid id, UpdateInvoiceStatusRequest request)
     {
         var updated = await _invoices.UpdateStatusAsync(id, request.Status);
-        return updated is null ? NotFound() : Ok(updated);
+        if (updated is null)
+            return NotFound();
+
+        await RecordActivityAsync(new()
+        {
+            Action = "status changed",
+            EntityType = "Invoice",
+            Summary = $"marked invoice {updated.Number} {updated.Status.ToLowerInvariant()}",
+            ClientUserId = updated.ClientUserId,
+            LinkPath = $"/invoices/{updated.Id}",
+        });
+        return Ok(updated);
     }
 }

@@ -30,8 +30,18 @@ public class ClientsController : ApiControllerBase
     public async Task<ActionResult<ClientListItemDto>> Create(CreateClientRequest request)
     {
         var created = await _clients.CreateClientAsync(request);
-        return created is null
-            ? Conflict(new { message = "An account with this email already exists." })
-            : CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        if (created is null)
+            return Conflict(new { message = "An account with this email already exists." });
+
+        await RecordActivityAsync(new()
+        {
+            Action = "created",
+            EntityType = "Client",
+            Summary = $"onboarded client {created.DisplayName}"
+                + (string.IsNullOrWhiteSpace(created.CompanyName) ? "" : $" ({created.CompanyName})"),
+            ClientUserId = created.Id,
+            LinkPath = $"/clients/{created.Id}",
+        });
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 }
