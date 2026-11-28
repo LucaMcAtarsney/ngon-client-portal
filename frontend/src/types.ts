@@ -127,6 +127,14 @@ export interface ActivityItem {
   createdAt: string
 }
 
+export interface NotificationItem {
+  id: string
+  message: string
+  linkPath: string | null
+  isRead: boolean
+  createdAt: string
+}
+
 export interface ProjectStatusCount {
   status: string
   count: number

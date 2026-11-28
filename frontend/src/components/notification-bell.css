@@ -1,0 +1,105 @@
+.bell-root {
+  position: relative;
+}
+
+.bell-btn {
+  position: relative;
+  appearance: none;
+  background: none;
+  border: none;
+  color: var(--dim);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.1rem;
+  transition: color 120ms ease;
+}
+.bell-btn:hover {
+  color: var(--fg);
+}
+
+.bell-badge {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.45rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.25rem;
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+  font-size: 0.65rem;
+  line-height: 1.05rem;
+  text-align: center;
+  border-radius: 999px;
+}
+
+.bell-panel {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 0;
+  width: 20rem;
+  max-height: 24rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  z-index: 55;
+}
+
+.bell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.bell-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.bell-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 90ms ease, color 90ms ease;
+}
+.bell-item:last-child {
+  border-bottom: none;
+}
+.bell-item:hover {
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+}
+.bell-item:hover .muted {
+  color: var(--invert-fg);
+  opacity: 0.7;
+}
+.bell-item.unread {
+  border-left: 2px solid var(--fg);
+}
+.bell-item.unread .bell-msg {
+  font-weight: 700;
+}
+
+.bell-msg {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.bell-time {
+  font-size: 0.72rem;
+}
+
+.bell-empty {
+  padding: 1.5rem 0.8rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
