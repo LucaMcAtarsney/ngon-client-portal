@@ -117,6 +117,16 @@ export interface InvoiceDetail {
   lines: InvoiceLine[]
 }
 
+export interface ActivityItem {
+  id: string
+  actorName: string
+  action: string
+  entityType: string
+  summary: string
+  linkPath: string | null
+  createdAt: string
+}
+
 export interface ProjectStatusCount {
   status: string
   count: number

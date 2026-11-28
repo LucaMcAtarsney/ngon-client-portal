@@ -144,6 +144,7 @@ public class TicketService : ITicketService
         t.Id,
         t.ProjectId,
         t.Project?.Name ?? string.Empty,
+        t.Project?.ClientUserId ?? string.Empty,
         t.Title,
         t.Description,
         t.Status.ToString(),

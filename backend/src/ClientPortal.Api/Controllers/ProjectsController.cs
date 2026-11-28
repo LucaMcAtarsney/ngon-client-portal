@@ -30,6 +30,14 @@ public class ProjectsController : ApiControllerBase
     public async Task<ActionResult<ProjectDto>> Create(CreateProjectRequest request)
     {
         var created = await _projects.CreateAsync(request);
+        await RecordActivityAsync(new()
+        {
+            Action = "created",
+            EntityType = "Project",
+            Summary = $"created project '{created.Name}'",
+            ClientUserId = created.ClientUserId,
+            LinkPath = $"/projects/{created.Id}",
+        });
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -39,6 +47,17 @@ public class ProjectsController : ApiControllerBase
     public async Task<ActionResult<ProjectDto>> Update(Guid id, UpdateProjectRequest request)
     {
         var updated = await _projects.UpdateAsync(id, request);
-        return updated is null ? NotFound() : Ok(updated);
+        if (updated is null)
+            return NotFound();
+
+        await RecordActivityAsync(new()
+        {
+            Action = "updated",
+            EntityType = "Project",
+            Summary = $"updated project '{updated.Name}' ({updated.Status.ToLowerInvariant()})",
+            ClientUserId = updated.ClientUserId,
+            LinkPath = $"/projects/{updated.Id}",
+        });
+        return Ok(updated);
     }
 }

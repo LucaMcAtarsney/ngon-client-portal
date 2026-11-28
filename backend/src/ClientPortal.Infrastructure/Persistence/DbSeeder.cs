@@ -107,6 +107,27 @@ public static class DbSeeder
             },
         };
         db.Invoices.Add(invoice);
+
+        db.ActivityEvents.AddRange(
+            new ActivityEvent
+            {
+                ActorUserId = consultant.Id, Action = "created", EntityType = "Project",
+                Summary = $"created project '{website.Name}'", ClientUserId = client.Id,
+                LinkPath = $"/projects/{website.Id}", CreatedAt = DateTimeOffset.UtcNow.AddDays(-6),
+            },
+            new ActivityEvent
+            {
+                ActorUserId = client.Id, Action = "created", EntityType = "Ticket",
+                Summary = $"raised ticket '{ticket.Title}'", ClientUserId = client.Id,
+                LinkPath = $"/tickets/{ticket.Id}", CreatedAt = DateTimeOffset.UtcNow.AddDays(-2),
+            },
+            new ActivityEvent
+            {
+                ActorUserId = consultant.Id, Action = "created", EntityType = "Invoice",
+                Summary = $"raised invoice {invoice.Number}", ClientUserId = client.Id,
+                LinkPath = $"/invoices/{invoice.Id}", CreatedAt = DateTimeOffset.UtcNow.AddDays(-1),
+            });
+
         await db.SaveChangesAsync();
     }
 

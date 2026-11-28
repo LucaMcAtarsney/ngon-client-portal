@@ -1,4 +1,5 @@
 import type {
+  ActivityItem,
   AiStatus,
   AuthResponse,
   ClientDetail,
@@ -95,6 +96,10 @@ export const invoicesApi = {
 
 export const dashboardApi = {
   summary: () => api.get<DashboardSummary>('/api/dashboard/summary'),
+}
+
+export const activityApi = {
+  recent: (limit = 50) => api.get<ActivityItem[]>(`/api/activity?limit=${limit}`),
 }
 
 export const aiApi = {

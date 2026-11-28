@@ -29,9 +29,18 @@ public class TicketsController : ApiControllerBase
     public async Task<ActionResult<TicketDto>> Create(CreateTicketRequest request)
     {
         var created = await _tickets.CreateAsync(request, CurrentUserId, IsConsultant);
-        return created is null
-            ? NotFound(new { message = "Project not found or not accessible." })
-            : CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        if (created is null)
+            return NotFound(new { message = "Project not found or not accessible." });
+
+        await RecordActivityAsync(new()
+        {
+            Action = "created",
+            EntityType = "Ticket",
+            Summary = $"raised ticket '{created.Title}'",
+            ClientUserId = created.ClientUserId,
+            LinkPath = $"/tickets/{created.Id}",
+        });
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     /// <summary>Transitions a ticket's status. Consultants only.</summary>
@@ -40,7 +49,18 @@ public class TicketsController : ApiControllerBase
     public async Task<ActionResult<TicketDto>> UpdateStatus(Guid id, UpdateTicketStatusRequest request)
     {
         var updated = await _tickets.UpdateStatusAsync(id, request.Status, CurrentUserId, IsConsultant);
-        return updated is null ? NotFound() : Ok(updated);
+        if (updated is null)
+            return NotFound();
+
+        await RecordActivityAsync(new()
+        {
+            Action = "status changed",
+            EntityType = "Ticket",
+            Summary = $"moved ticket '{updated.Title}' to {updated.Status.ToLowerInvariant()}",
+            ClientUserId = updated.ClientUserId,
+            LinkPath = $"/tickets/{updated.Id}",
+        });
+        return Ok(updated);
     }
 
     /// <summary>Adds a comment to an accessible ticket.</summary>

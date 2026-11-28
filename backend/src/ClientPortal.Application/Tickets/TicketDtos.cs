@@ -6,6 +6,7 @@ public record TicketDto(
     Guid Id,
     Guid ProjectId,
     string ProjectName,
+    string ClientUserId,
     string Title,
     string Description,
     string Status,
