@@ -16,11 +16,19 @@ public class AuthController : ControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ITokenService _tokenService;
+    private readonly IHostEnvironment _environment;
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(UserManager<ApplicationUser> userManager, ITokenService tokenService)
+    public AuthController(
+        UserManager<ApplicationUser> userManager,
+        ITokenService tokenService,
+        IHostEnvironment environment,
+        ILogger<AuthController> logger)
     {
         _userManager = userManager;
         _tokenService = tokenService;
+        _environment = environment;
+        _logger = logger;
     }
 
     /// <summary>Registers a new client account and returns an access token.</summary>
@@ -58,6 +66,45 @@ public class AuthController : ControllerBase
             return Unauthorized(new { message = "Invalid email or password." });
 
         return Ok(await BuildAuthResponseAsync(user));
+    }
+
+    /// <summary>
+    /// Starts a password reset. Always returns 200 (never reveals whether an
+    /// account exists). With no email provider wired, the reset token is logged;
+    /// outside Production it is also returned so the flow is demonstrable.
+    /// </summary>
+    [EnableRateLimiting("per-ip-auth")]
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+        if (user is null)
+            return Ok(new { message = "If that account exists, a reset link has been sent." });
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        _logger.LogInformation("Password reset requested for {Email}. Token: {Token}", request.Email, token);
+
+        var body = _environment.IsProduction()
+            ? (object)new { message = "If that account exists, a reset link has been sent." }
+            : new { message = "Reset token issued (dev mode).", resetToken = token };
+
+        return Ok(body);
+    }
+
+    /// <summary>Completes a password reset using the emailed token.</summary>
+    [EnableRateLimiting("per-ip-auth")]
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+        if (user is null)
+            return BadRequest(new { message = "Invalid reset request." });
+
+        var result = await _userManager.ResetPasswordAsync(user, request.Token, request.NewPassword);
+        if (!result.Succeeded)
+            return BadRequest(new { errors = result.Errors.Select(e => e.Description) });
+
+        return NoContent();
     }
 
     /// <summary>Returns the profile of the currently authenticated user.</summary>
