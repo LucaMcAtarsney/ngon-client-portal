@@ -45,6 +45,19 @@ public static class DbSeeder
         if (await db.Projects.AnyAsync())
             return;
 
+        // An organisation grouping two Acme contacts — both see Acme's engagements.
+        var acme = new Organization { Name = "Acme Ltd" };
+        db.Organizations.Add(acme);
+        await db.SaveChangesAsync();
+
+        client.OrganizationId = acme.Id;
+        await userManager.UpdateAsync(client);
+
+        var colleague = await EnsureUserAsync(
+            userManager, "casey@acme.com", "Casey Acme", company: "Acme Ltd", Roles.Client);
+        colleague.OrganizationId = acme.Id;
+        await userManager.UpdateAsync(colleague);
+
         var website = new Project
         {
             Name = "Acme Customer Portal",

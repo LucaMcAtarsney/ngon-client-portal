@@ -25,6 +25,9 @@ public record CreateClientRequest
     [MaxLength(200)]
     public string? CompanyName { get; init; }
 
+    /// <summary>Organisation to add this contact to. The org's name becomes their company.</summary>
+    public Guid? OrganizationId { get; init; }
+
     [Required, MinLength(8), MaxLength(128)]
     public string Password { get; init; } = string.Empty;
 }

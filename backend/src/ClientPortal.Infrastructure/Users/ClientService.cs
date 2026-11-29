@@ -58,13 +58,23 @@ public class ClientService : IClientService
         if (await _userManager.FindByEmailAsync(request.Email) is not null)
             return null;
 
+        // When added to an organisation, the org's name becomes the contact's company.
+        var company = request.CompanyName;
+        if (request.OrganizationId is { } orgId)
+        {
+            var org = await _db.Organizations.FirstOrDefaultAsync(o => o.Id == orgId);
+            if (org is not null)
+                company = org.Name;
+        }
+
         var user = new ApplicationUser
         {
             UserName = request.Email,
             Email = request.Email,
             EmailConfirmed = true,
             DisplayName = request.DisplayName,
-            CompanyName = request.CompanyName,
+            CompanyName = company,
+            OrganizationId = request.OrganizationId,
         };
 
         var result = await _userManager.CreateAsync(user, request.Password);
