@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128130649_AddNotifications";
+    public override string LastMigrationId => "20261129115918_AddOrganizations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -223,6 +223,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Notifications");
             });
 
+        modelBuilder.Entity("ClientPortal.Domain.Entities.Organization", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name");
+
+                b.ToTable("Organizations");
+            });
+
         modelBuilder.Entity("ClientPortal.Domain.Entities.Project", b =>
             {
                 b.Property<Guid>("Id")
@@ -381,6 +402,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(256)
                     .HasColumnType("TEXT");
 
+                b.Property<Guid?>("OrganizationId")
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("PasswordHash")
                     .HasColumnType("TEXT");
 
@@ -408,6 +432,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("NormalizedUserName")
                     .IsUnique()
                     .HasDatabaseName("UserNameIndex");
+
+                b.HasIndex("OrganizationId");
 
                 b.ToTable("AspNetUsers");
             });

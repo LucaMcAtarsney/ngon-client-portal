@@ -2,6 +2,8 @@ using ClientPortal.Application.Activity;
 using ClientPortal.Application.Ai;
 using ClientPortal.Application.Common.Interfaces;
 using ClientPortal.Application.Notifications;
+using ClientPortal.Application.Organizations;
+using ClientPortal.Infrastructure.Organizations;
 using ClientPortal.Application.Dashboard;
 using ClientPortal.Application.Documents;
 using ClientPortal.Application.Invoices;
@@ -63,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<IOrganizationService, OrganizationService>();
         services.AddScoped<IInvoiceService, InvoiceService>();
         services.AddScoped<IActivityService, ActivityService>();
         services.AddScoped<INotificationService, NotificationService>();

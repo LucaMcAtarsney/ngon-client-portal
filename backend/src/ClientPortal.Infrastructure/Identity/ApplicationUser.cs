@@ -12,4 +12,7 @@ public class ApplicationUser : IdentityUser
 
     /// <summary>Client's organisation name. Null/empty for internal consultants.</summary>
     public string? CompanyName { get; set; }
+
+    /// <summary>The organisation this client contact belongs to, if any.</summary>
+    public Guid? OrganizationId { get; set; }
 }

@@ -3,6 +3,7 @@ using ClientPortal.Application.Tickets;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
 using ClientPortal.Infrastructure.Persistence;
+using ClientPortal.Infrastructure.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClientPortal.Infrastructure.Tickets;
@@ -22,7 +23,10 @@ public class TicketService : ITicketService
             .AsQueryable();
 
         if (!isConsultant)
-            q = q.Where(t => t.Project!.ClientUserId == userId);
+        {
+            var visibleIds = await ClientScope.VisibleClientIdsAsync(_db, userId);
+            q = q.Where(t => visibleIds.Contains(t.Project!.ClientUserId));
+        }
 
         if (projectId is { } pid)
             q = q.Where(t => t.ProjectId == pid);
@@ -61,7 +65,7 @@ public class TicketService : ITicketService
     public async Task<TicketDto?> CreateAsync(CreateTicketRequest request, string userId, bool isConsultant)
     {
         var project = await _db.Projects.FirstOrDefaultAsync(p => p.Id == request.ProjectId);
-        if (project is null || (!isConsultant && project.ClientUserId != userId))
+        if (project is null || !await ClientScope.CanAccessAsync(_db, project.ClientUserId, userId, isConsultant))
             return null;
 
         if (!Enum.TryParse<TicketPriority>(request.Priority, ignoreCase: true, out var priority))
@@ -131,7 +135,7 @@ public class TicketService : ITicketService
             .Include(t => t.Comments)
             .FirstOrDefaultAsync(t => t.Id == id);
 
-        if (ticket is null || (!isConsultant && ticket.Project!.ClientUserId != userId))
+        if (ticket is null || !await ClientScope.CanAccessAsync(_db, ticket.Project!.ClientUserId, userId, isConsultant))
             return null;
 
         return ticket;

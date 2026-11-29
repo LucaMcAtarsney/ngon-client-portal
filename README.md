@@ -25,6 +25,9 @@ pipeline.
 - **Notifications** — an in-app bell with an unread badge; users are alerted
   when something relevant happens (a reply on your ticket, an invoice raised, a
   status change), with deep links and mark-as-read.
+- **Organisations** — clients are modelled as companies with multiple contacts;
+  everyone in an organisation shares visibility of its engagements, tickets and
+  invoices. Consultants manage organisations and add contacts.
 - **Client management** — consultants onboard and manage client accounts from a
   dedicated directory, and drill into each client's engagements.
 - **Projects** — consultants create and manage engagements for clients; clients

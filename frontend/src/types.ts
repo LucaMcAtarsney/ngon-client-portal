@@ -63,6 +63,19 @@ export interface ClientDetail {
   projects: Project[]
 }
 
+export interface OrganizationListItem {
+  id: string
+  name: string
+  contactCount: number
+  projectCount: number
+}
+
+export interface OrganizationDetail {
+  organization: OrganizationListItem
+  contacts: ClientListItem[]
+  projects: Project[]
+}
+
 export interface Ticket {
   id: string
   projectId: string

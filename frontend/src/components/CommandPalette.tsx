@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { clientsApi, invoicesApi, projectsApi, ticketsApi } from '../api/endpoints'
+import { clientsApi, invoicesApi, organizationsApi, projectsApi, ticketsApi } from '../api/endpoints'
 import { fuzzyScore } from './fuzzy'
 import './command-palette.css'
 
@@ -72,7 +72,8 @@ export function CommandPalette() {
       ticketsApi.list(),
       invoicesApi.list(),
       isConsultant ? clientsApi.list() : Promise.resolve([]),
-    ]).then(([projects, tickets, invoices, clients]) => {
+      isConsultant ? organizationsApi.list() : Promise.resolve([]),
+    ]).then(([projects, tickets, invoices, clients, orgs]) => {
       const cmds: Command[] = []
       if (projects.status === 'fulfilled')
         for (const p of projects.value)
@@ -86,6 +87,9 @@ export function CommandPalette() {
       if (clients.status === 'fulfilled')
         for (const c of clients.value)
           cmds.push({ id: `c-${c.id}`, label: c.displayName, group: 'Clients', hint: c.companyName ?? undefined, run: go(`/clients/${c.id}`) })
+      if (orgs.status === 'fulfilled')
+        for (const o of orgs.value)
+          cmds.push({ id: `o-${o.id}`, label: o.name, group: 'Orgs', run: go(`/organizations/${o.id}`) })
       setDataCommands(cmds)
     })
   }, [open, dataCommands.length, isConsultant, navigate, close])
@@ -102,7 +106,10 @@ export function CommandPalette() {
       { id: 'nav-inv', label: 'Invoices', group: 'Go to', run: go('/invoices') },
       { id: 'nav-act', label: 'Activity', group: 'Go to', run: go('/activity') },
     ]
-    if (isConsultant) nav.push({ id: 'nav-cli', label: 'Clients', group: 'Go to', run: go('/clients') })
+    if (isConsultant) {
+      nav.push({ id: 'nav-cli', label: 'Clients', group: 'Go to', run: go('/clients') })
+      nav.push({ id: 'nav-org', label: 'Organisations', group: 'Go to', run: go('/organizations') })
+    }
 
     const actions: Command[] = [
       { id: 'act-theme', label: 'Toggle light / dark theme', group: 'Actions', run: () => { toggleTheme(); close() } },

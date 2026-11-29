@@ -1,6 +1,7 @@
 using ClientPortal.Application.Activity;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Infrastructure.Persistence;
+using ClientPortal.Infrastructure.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -45,7 +46,10 @@ public class ActivityService : IActivityService
     {
         var query = _db.ActivityEvents.AsNoTracking();
         if (!isConsultant)
-            query = query.Where(e => e.ClientUserId == userId);
+        {
+            var visibleIds = await ClientScope.VisibleClientIdsAsync(_db, userId, ct);
+            query = query.Where(e => e.ClientUserId != null && visibleIds.Contains(e.ClientUserId));
+        }
 
         var events = (await query.ToListAsync(ct))
             .OrderByDescending(e => e.CreatedAt)

@@ -52,6 +52,11 @@ export function Layout() {
               <span className="side-slash">/</span>clients
             </NavLink>
           )}
+          {isConsultant && (
+            <NavLink to="/organizations" className="side-link">
+              <span className="side-slash">/</span>organisations
+            </NavLink>
+          )}
         </nav>
 
         <div className="sidebar-foot">

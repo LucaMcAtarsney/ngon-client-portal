@@ -2,6 +2,7 @@ using ClientPortal.Application.Common.Interfaces;
 using ClientPortal.Application.Documents;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Infrastructure.Persistence;
+using ClientPortal.Infrastructure.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClientPortal.Infrastructure.Documents;
@@ -69,7 +70,7 @@ public class DocumentService : IDocumentService
             .Include(d => d.Project)
             .FirstOrDefaultAsync(d => d.Id == documentId, ct);
 
-        if (document is null || (!isConsultant && document.Project!.ClientUserId != userId))
+        if (document is null || !await ClientScope.CanAccessAsync(_db, document.Project!.ClientUserId, userId, isConsultant))
             return null;
 
         var stream = await _storage.OpenReadAsync(document.StorageKey, ct);
@@ -79,7 +80,7 @@ public class DocumentService : IDocumentService
     private async Task<bool> ProjectAccessibleAsync(Guid projectId, string userId, bool isConsultant)
     {
         var project = await _db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId);
-        return project is not null && (isConsultant || project.ClientUserId == userId);
+        return project is not null && await ClientScope.CanAccessAsync(_db, project.ClientUserId, userId, isConsultant);
     }
 
     private async Task<Dictionary<string, string>> ResolveNamesAsync(IEnumerable<string> userIds)
