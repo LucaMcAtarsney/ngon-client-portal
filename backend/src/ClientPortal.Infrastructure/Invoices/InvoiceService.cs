@@ -3,6 +3,7 @@ using ClientPortal.Application.Invoices;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
 using ClientPortal.Infrastructure.Persistence;
+using ClientPortal.Infrastructure.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClientPortal.Infrastructure.Invoices;
@@ -21,7 +22,10 @@ public class InvoiceService : IInvoiceService
             .AsQueryable();
 
         if (!isConsultant)
-            q = q.Where(i => i.ClientUserId == userId);
+        {
+            var visibleIds = await ClientScope.VisibleClientIdsAsync(_db, userId);
+            q = q.Where(i => visibleIds.Contains(i.ClientUserId));
+        }
 
         if (query.Trimmed is { } search)
             q = q.Where(i => EF.Functions.Like(i.Number, $"%{search}%") || EF.Functions.Like(i.Project!.Name, $"%{search}%"));
@@ -44,7 +48,7 @@ public class InvoiceService : IInvoiceService
             .Include(i => i.Lines)
             .FirstOrDefaultAsync(i => i.Id == id);
 
-        if (invoice is null || (!isConsultant && invoice.ClientUserId != userId))
+        if (invoice is null || !await ClientScope.CanAccessAsync(_db, invoice.ClientUserId, userId, isConsultant))
             return null;
 
         var names = await GetClientNamesAsync(new[] { invoice.ClientUserId });

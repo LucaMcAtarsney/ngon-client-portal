@@ -3,6 +3,7 @@ using ClientPortal.Application.Projects;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
 using ClientPortal.Infrastructure.Persistence;
+using ClientPortal.Infrastructure.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClientPortal.Infrastructure.Projects;
@@ -21,7 +22,10 @@ public class ProjectService : IProjectService
             .AsQueryable();
 
         if (!isConsultant)
-            q = q.Where(p => p.ClientUserId == userId);
+        {
+            var visibleIds = await ClientScope.VisibleClientIdsAsync(_db, userId);
+            q = q.Where(p => visibleIds.Contains(p.ClientUserId));
+        }
 
         if (query.Trimmed is { } search)
             q = q.Where(p => EF.Functions.Like(p.Name, $"%{search}%"));
@@ -60,7 +64,7 @@ public class ProjectService : IProjectService
             .Include(p => p.Tickets)
             .FirstOrDefaultAsync(p => p.Id == id);
 
-        if (project is null || (!isConsultant && project.ClientUserId != userId))
+        if (project is null || !await ClientScope.CanAccessAsync(_db, project.ClientUserId, userId, isConsultant))
             return null;
 
         var names = await GetClientNamesAsync(new[] { project.ClientUserId });

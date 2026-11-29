@@ -4,6 +4,7 @@ using ClientPortal.Application.Common.Interfaces;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
 using ClientPortal.Infrastructure.Persistence;
+using ClientPortal.Infrastructure.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -63,7 +64,7 @@ public class AiAssistant : IAiAssistant
             .Include(p => p.Documents)
             .FirstOrDefaultAsync(p => p.Id == projectId, ct);
 
-        if (project is null || (!isConsultant && project.ClientUserId != userId))
+        if (project is null || !await ClientScope.CanAccessAsync(_db, project.ClientUserId, userId, isConsultant, ct))
             return null;
 
         const string system =
@@ -168,9 +169,10 @@ public class AiAssistant : IAiAssistant
 
         if (!isConsultant)
         {
-            projectsQuery = projectsQuery.Where(p => p.ClientUserId == userId);
-            ticketsQuery = ticketsQuery.Where(t => t.Project!.ClientUserId == userId);
-            invoicesQuery = invoicesQuery.Where(i => i.ClientUserId == userId);
+            var visibleIds = await ClientScope.VisibleClientIdsAsync(_db, userId, ct);
+            projectsQuery = projectsQuery.Where(p => visibleIds.Contains(p.ClientUserId));
+            ticketsQuery = ticketsQuery.Where(t => visibleIds.Contains(t.Project!.ClientUserId));
+            invoicesQuery = invoicesQuery.Where(i => visibleIds.Contains(i.ClientUserId));
         }
 
         var projects = await projectsQuery.ToListAsync(ct);
@@ -228,12 +230,18 @@ public class AiAssistant : IAiAssistant
         return sb.ToString();
     }
 
-    private Task<SupportTicket?> LoadTicketAsync(Guid ticketId, string userId, bool isConsultant, CancellationToken ct) =>
-        _db.SupportTickets
+    private async Task<SupportTicket?> LoadTicketAsync(Guid ticketId, string userId, bool isConsultant, CancellationToken ct)
+    {
+        var ticket = await _db.SupportTickets
             .Include(t => t.Project)
             .Include(t => t.Comments)
-            .Where(t => t.Id == ticketId && (isConsultant || t.Project!.ClientUserId == userId))
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(t => t.Id == ticketId, ct);
+
+        if (ticket is null || !await ClientScope.CanAccessAsync(_db, ticket.Project!.ClientUserId, userId, isConsultant, ct))
+            return null;
+
+        return ticket;
+    }
 
     private static string DescribeTicket(SupportTicket ticket)
     {

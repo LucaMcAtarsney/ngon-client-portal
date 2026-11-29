@@ -1,6 +1,7 @@
 using ClientPortal.Application.Dashboard;
 using ClientPortal.Domain.Enums;
 using ClientPortal.Infrastructure.Persistence;
+using ClientPortal.Infrastructure.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClientPortal.Infrastructure.Dashboard;
@@ -21,9 +22,10 @@ public class DashboardService : IDashboardService
 
         if (!isConsultant)
         {
-            projects = projects.Where(p => p.ClientUserId == userId);
-            tickets = tickets.Where(t => t.Project!.ClientUserId == userId);
-            documents = documents.Where(d => d.Project!.ClientUserId == userId);
+            var visibleIds = await ClientScope.VisibleClientIdsAsync(_db, userId);
+            projects = projects.Where(p => visibleIds.Contains(p.ClientUserId));
+            tickets = tickets.Where(t => visibleIds.Contains(t.Project!.ClientUserId));
+            documents = documents.Where(d => visibleIds.Contains(d.Project!.ClientUserId));
         }
 
         var projectList = await projects.ToListAsync();
