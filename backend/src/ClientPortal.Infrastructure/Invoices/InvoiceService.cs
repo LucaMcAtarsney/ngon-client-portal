@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Invoices;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
@@ -12,22 +13,28 @@ public class InvoiceService : IInvoiceService
 
     public InvoiceService(AppDbContext db) => _db = db;
 
-    public async Task<IReadOnlyList<InvoiceDto>> GetInvoicesAsync(string userId, bool isConsultant)
+    public async Task<PagedResult<InvoiceDto>> GetInvoicesAsync(string userId, bool isConsultant, ListQuery query)
     {
-        var query = _db.Invoices
+        var q = _db.Invoices
             .Include(i => i.Project)
             .Include(i => i.Lines)
             .AsQueryable();
 
         if (!isConsultant)
-            query = query.Where(i => i.ClientUserId == userId);
+            q = q.Where(i => i.ClientUserId == userId);
 
-        var invoices = (await query.ToListAsync())
+        if (query.Trimmed is { } search)
+            q = q.Where(i => EF.Functions.Like(i.Number, $"%{search}%") || EF.Functions.Like(i.Project!.Name, $"%{search}%"));
+
+        if (Enum.TryParse<InvoiceStatus>(query.Status, ignoreCase: true, out var status))
+            q = q.Where(i => i.Status == status);
+
+        var invoices = (await q.ToListAsync())
             .OrderByDescending(i => i.CreatedAt)
             .ToList();
 
         var names = await GetClientNamesAsync(invoices.Select(i => i.ClientUserId));
-        return invoices.Select(i => Map(i, Lookup(names, i.ClientUserId))).ToList();
+        return invoices.ToPagedResult(query, i => Map(i, Lookup(names, i.ClientUserId)));
     }
 
     public async Task<InvoiceDetailDto?> GetInvoiceAsync(Guid id, string userId, bool isConsultant)

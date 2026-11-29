@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Tickets;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
@@ -12,25 +13,32 @@ public class TicketService : ITicketService
 
     public TicketService(AppDbContext db) => _db = db;
 
-    public async Task<IReadOnlyList<TicketDto>> GetTicketsAsync(string userId, bool isConsultant, Guid? projectId = null)
+    public async Task<PagedResult<TicketDto>> GetTicketsAsync(
+        string userId, bool isConsultant, ListQuery query, Guid? projectId = null)
     {
-        var query = _db.SupportTickets
+        var q = _db.SupportTickets
             .Include(t => t.Project)
             .Include(t => t.Comments)
             .AsQueryable();
 
         if (!isConsultant)
-            query = query.Where(t => t.Project!.ClientUserId == userId);
+            q = q.Where(t => t.Project!.ClientUserId == userId);
 
         if (projectId is { } pid)
-            query = query.Where(t => t.ProjectId == pid);
+            q = q.Where(t => t.ProjectId == pid);
 
-        var tickets = (await query.ToListAsync())
+        if (query.Trimmed is { } search)
+            q = q.Where(t => EF.Functions.Like(t.Title, $"%{search}%"));
+
+        if (Enum.TryParse<TicketStatus>(query.Status, ignoreCase: true, out var status))
+            q = q.Where(t => t.Status == status);
+
+        var tickets = (await q.ToListAsync())
             .OrderByDescending(t => t.UpdatedAt)
             .ToList();
 
         var names = await ResolveNamesAsync(tickets.Select(t => t.CreatedByUserId));
-        return tickets.Select(t => MapTicket(t, names)).ToList();
+        return tickets.ToPagedResult(query, t => MapTicket(t, names));
     }
 
     public async Task<TicketDetailDto?> GetTicketAsync(Guid id, string userId, bool isConsultant)

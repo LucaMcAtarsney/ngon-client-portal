@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Users;
 using ClientPortal.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -12,10 +13,10 @@ public class ClientsController : ApiControllerBase
 
     public ClientsController(IClientService clients) => _clients = clients;
 
-    /// <summary>Lists all client accounts with their engagement counts.</summary>
+    /// <summary>Lists client accounts (paged, searchable) with engagement counts.</summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ClientListItemDto>>> GetAll() =>
-        Ok(await _clients.GetClientsAsync());
+    public async Task<ActionResult<PagedResult<ClientListItemDto>>> GetAll([FromQuery] ListQuery query) =>
+        Ok(await _clients.GetClientsAsync(query));
 
     /// <summary>Returns a client and their engagements.</summary>
     [HttpGet("{id}")]

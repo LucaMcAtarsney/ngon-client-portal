@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Tickets;
 using ClientPortal.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -12,10 +13,10 @@ public class TicketsController : ApiControllerBase
 
     public TicketsController(ITicketService tickets) => _tickets = tickets;
 
-    /// <summary>Lists tickets, optionally filtered by project. Role-scoped.</summary>
+    /// <summary>Lists tickets (paged, searchable, status-filterable), optionally by project.</summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<TicketDto>>> GetAll([FromQuery] Guid? projectId) =>
-        Ok(await _tickets.GetTicketsAsync(CurrentUserId, IsConsultant, projectId));
+    public async Task<ActionResult<PagedResult<TicketDto>>> GetAll([FromQuery] ListQuery query, [FromQuery] Guid? projectId) =>
+        Ok(await _tickets.GetTicketsAsync(CurrentUserId, IsConsultant, query, projectId));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<TicketDetailDto>> GetById(Guid id)

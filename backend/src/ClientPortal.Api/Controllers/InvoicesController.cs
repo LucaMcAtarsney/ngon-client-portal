@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Invoices;
 using ClientPortal.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -12,10 +13,10 @@ public class InvoicesController : ApiControllerBase
 
     public InvoicesController(IInvoiceService invoices) => _invoices = invoices;
 
-    /// <summary>Lists invoices. Consultants see all; clients see only their own.</summary>
+    /// <summary>Lists invoices (paged, searchable, status-filterable). Role-scoped.</summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<InvoiceDto>>> GetAll() =>
-        Ok(await _invoices.GetInvoicesAsync(CurrentUserId, IsConsultant));
+    public async Task<ActionResult<PagedResult<InvoiceDto>>> GetAll([FromQuery] ListQuery query) =>
+        Ok(await _invoices.GetInvoicesAsync(CurrentUserId, IsConsultant, query));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<InvoiceDetailDto>> GetById(Guid id)

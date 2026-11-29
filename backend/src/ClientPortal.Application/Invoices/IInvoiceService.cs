@@ -1,3 +1,5 @@
+using ClientPortal.Application.Common;
+
 namespace ClientPortal.Application.Invoices;
 
 /// <summary>
@@ -6,7 +8,7 @@ namespace ClientPortal.Application.Invoices;
 /// </summary>
 public interface IInvoiceService
 {
-    Task<IReadOnlyList<InvoiceDto>> GetInvoicesAsync(string userId, bool isConsultant);
+    Task<PagedResult<InvoiceDto>> GetInvoicesAsync(string userId, bool isConsultant, ListQuery query);
 
     Task<InvoiceDetailDto?> GetInvoiceAsync(Guid id, string userId, bool isConsultant);
 
