@@ -12,6 +12,8 @@ import type {
   Invoice,
   InvoiceDetail,
   ListParams,
+  OrganizationDetail,
+  OrganizationListItem,
   Paged,
   PrioritySuggestion,
   Project,
@@ -74,8 +76,15 @@ export const clientsApi = {
   page: (params?: ListParams) => api.get<Paged<ClientListItem>>(`/api/clients${listQuery(params)}`),
   list: () => api.get<Paged<ClientListItem>>(`/api/clients${listQuery(ALL)}`).then((r) => r.items),
   get: (id: string) => api.get<ClientDetail>(`/api/clients/${id}`),
-  create: (input: { email: string; displayName: string; companyName?: string; password: string }) =>
+  create: (input: { email: string; displayName: string; companyName?: string; organizationId?: string; password: string }) =>
     api.post<ClientListItem>('/api/clients', input),
+}
+
+export const organizationsApi = {
+  page: (params?: ListParams) => api.get<Paged<OrganizationListItem>>(`/api/organizations${listQuery(params)}`),
+  list: () => api.get<Paged<OrganizationListItem>>(`/api/organizations${listQuery(ALL)}`).then((r) => r.items),
+  get: (id: string) => api.get<OrganizationDetail>(`/api/organizations/${id}`),
+  create: (input: { name: string }) => api.post<OrganizationListItem>('/api/organizations', input),
 }
 
 export const ticketsApi = {
