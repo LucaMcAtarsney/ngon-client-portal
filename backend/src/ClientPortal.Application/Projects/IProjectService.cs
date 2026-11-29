@@ -1,3 +1,5 @@
+using ClientPortal.Application.Common;
+
 namespace ClientPortal.Application.Projects;
 
 /// <summary>
@@ -6,7 +8,7 @@ namespace ClientPortal.Application.Projects;
 /// </summary>
 public interface IProjectService
 {
-    Task<IReadOnlyList<ProjectDto>> GetProjectsAsync(string userId, bool isConsultant);
+    Task<PagedResult<ProjectDto>> GetProjectsAsync(string userId, bool isConsultant, ListQuery query);
 
     /// <summary>All engagements owned by a given client (consultant-facing).</summary>
     Task<IReadOnlyList<ProjectDto>> GetProjectsForClientAsync(string clientUserId);

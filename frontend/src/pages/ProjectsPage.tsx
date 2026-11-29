@@ -5,27 +5,21 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { Modal } from '../components/Modal'
 import { StatusBadge } from '../components/StatusBadge'
+import { ListToolbar, Pager } from '../components/ListControls'
+import { usePagedList } from '../components/usePagedList'
 import { formatDate } from '../components/format'
 import type { ClientSummary, Project } from '../types'
+
+const PROJECT_STATUSES = ['Planning', 'Active', 'OnHold', 'Completed', 'Cancelled']
 
 export function ProjectsPage() {
   const { isConsultant } = useAuth()
   const navigate = useNavigate()
-  const [projects, setProjects] = useState<Project[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-
-  const load = () => {
-    projectsApi
-      .list()
-      .then(setProjects)
-      .catch(() => setError('Could not load projects.'))
-  }
-
-  useEffect(load, [])
+  const { search, changeSearch, status, changeStatus, page, setPage, data, error } =
+    usePagedList<Project>((params) => projectsApi.page(params))
 
   if (error) return <div className="empty">{error}</div>
-  if (!projects) return <div className="empty">Loading projects…</div>
 
   return (
     <div className="stack">
@@ -41,35 +35,49 @@ export function ProjectsPage() {
         )}
       </div>
 
-      {projects.length === 0 ? (
-        <div className="card empty">No projects yet.</div>
+      <ListToolbar
+        search={search}
+        onSearch={changeSearch}
+        placeholder="Search projects…"
+        status={status}
+        statusOptions={PROJECT_STATUSES}
+        onStatus={changeStatus}
+      />
+
+      {!data ? (
+        <div className="empty">Loading projects…</div>
+      ) : data.items.length === 0 ? (
+        <div className="card empty">No projects match.</div>
       ) : (
-        <div className="card" style={{ padding: 0 }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                {isConsultant && <th>Client</th>}
-                <th>Status</th>
-                <th>Start</th>
-                <th className="num">Docs</th>
-                <th className="num">Open tickets</th>
-              </tr>
-            </thead>
-            <tbody>
-              {projects.map((p) => (
-                <tr key={p.id} className="row-link" onClick={() => navigate(`/projects/${p.id}`)}>
-                  <td><strong>{p.name}</strong></td>
-                  {isConsultant && <td>{p.clientName}</td>}
-                  <td><StatusBadge value={p.status} /></td>
-                  <td className="muted">{formatDate(p.startDate)}</td>
-                  <td className="num">{p.documentCount}</td>
-                  <td className="num">{p.openTicketCount}</td>
+        <>
+          <div className="card" style={{ padding: 0 }}>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  {isConsultant && <th>Client</th>}
+                  <th>Status</th>
+                  <th>Start</th>
+                  <th className="num">Docs</th>
+                  <th className="num">Open tickets</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.items.map((p) => (
+                  <tr key={p.id} className="row-link" onClick={() => navigate(`/projects/${p.id}`)}>
+                    <td><strong>{p.name}</strong></td>
+                    {isConsultant && <td>{p.clientName}</td>}
+                    <td><StatusBadge value={p.status} /></td>
+                    <td className="muted">{formatDate(p.startDate)}</td>
+                    <td className="num">{p.documentCount}</td>
+                    <td className="num">{p.openTicketCount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} totalPages={data.totalPages} totalCount={data.totalCount} onPage={setPage} />
+        </>
       )}
 
       {creating && (

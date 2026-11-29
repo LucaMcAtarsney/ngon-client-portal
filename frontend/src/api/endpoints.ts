@@ -11,6 +11,8 @@ import type {
   DocumentItem,
   Invoice,
   InvoiceDetail,
+  ListParams,
+  Paged,
   PrioritySuggestion,
   Project,
   Ticket,
@@ -18,6 +20,20 @@ import type {
   User,
 } from '../types'
 import { api } from './client'
+
+/** Builds a `?page=…&search=…` query string from list params (omitting blanks). */
+function listQuery(params: ListParams = {}): string {
+  const q = new URLSearchParams()
+  if (params.page) q.set('page', String(params.page))
+  if (params.pageSize) q.set('pageSize', String(params.pageSize))
+  if (params.search?.trim()) q.set('search', params.search.trim())
+  if (params.status) q.set('status', params.status)
+  const s = q.toString()
+  return s ? `?${s}` : ''
+}
+
+/** For dropdowns / the command palette: fetch a large single page and return the items. */
+const ALL: ListParams = { pageSize: 200 }
 
 export const authApi = {
   login: (email: string, password: string) =>
@@ -39,7 +55,8 @@ export const accountApi = {
 }
 
 export const projectsApi = {
-  list: () => api.get<Project[]>('/api/projects'),
+  page: (params?: ListParams) => api.get<Paged<Project>>(`/api/projects${listQuery(params)}`),
+  list: () => api.get<Paged<Project>>(`/api/projects${listQuery(ALL)}`).then((r) => r.items),
   get: (id: string) => api.get<Project>(`/api/projects/${id}`),
   create: (input: {
     name: string
@@ -54,15 +71,17 @@ export const projectsApi = {
 }
 
 export const clientsApi = {
-  list: () => api.get<ClientListItem[]>('/api/clients'),
+  page: (params?: ListParams) => api.get<Paged<ClientListItem>>(`/api/clients${listQuery(params)}`),
+  list: () => api.get<Paged<ClientListItem>>(`/api/clients${listQuery(ALL)}`).then((r) => r.items),
   get: (id: string) => api.get<ClientDetail>(`/api/clients/${id}`),
   create: (input: { email: string; displayName: string; companyName?: string; password: string }) =>
     api.post<ClientListItem>('/api/clients', input),
 }
 
 export const ticketsApi = {
-  list: (projectId?: string) =>
-    api.get<Ticket[]>(`/api/tickets${projectId ? `?projectId=${projectId}` : ''}`),
+  page: (params?: ListParams, projectId?: string) =>
+    api.get<Paged<Ticket>>(`/api/tickets${listQuery(params)}${projectId ? `${listQuery(params) ? '&' : '?'}projectId=${projectId}` : ''}`),
+  list: () => api.get<Paged<Ticket>>(`/api/tickets${listQuery(ALL)}`).then((r) => r.items),
   get: (id: string) => api.get<TicketDetail>(`/api/tickets/${id}`),
   create: (input: { projectId: string; title: string; description: string; priority: string }) =>
     api.post<Ticket>('/api/tickets', input),
@@ -94,7 +113,8 @@ export const documentsApi = {
 }
 
 export const invoicesApi = {
-  list: () => api.get<Invoice[]>('/api/invoices'),
+  page: (params?: ListParams) => api.get<Paged<Invoice>>(`/api/invoices${listQuery(params)}`),
+  list: () => api.get<Paged<Invoice>>(`/api/invoices${listQuery(ALL)}`).then((r) => r.items),
   get: (id: string) => api.get<InvoiceDetail>(`/api/invoices/${id}`),
   create: (input: {
     projectId: string

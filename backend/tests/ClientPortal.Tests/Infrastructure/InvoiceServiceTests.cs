@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Invoices;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
@@ -77,12 +78,12 @@ public class InvoiceServiceTests : IDisposable
         await Service.CreateAsync(SampleRequest(_projectA, new DateOnly(2027, 1, 31)));
         await Service.CreateAsync(SampleRequest(_projectB, new DateOnly(2027, 1, 31)));
 
-        var forA = await Service.GetInvoicesAsync(ClientA, isConsultant: false);
-        var forConsultant = await Service.GetInvoicesAsync("c", isConsultant: true);
+        var forA = await Service.GetInvoicesAsync(ClientA, isConsultant: false, new ListQuery());
+        var forConsultant = await Service.GetInvoicesAsync("c", isConsultant: true, new ListQuery());
 
-        Assert.Single(forA);
-        Assert.Equal(ClientA, forA[0].ClientUserId);
-        Assert.Equal(2, forConsultant.Count);
+        Assert.Single(forA.Items);
+        Assert.Equal(ClientA, forA.Items[0].ClientUserId);
+        Assert.Equal(2, forConsultant.TotalCount);
     }
 
     [Fact]

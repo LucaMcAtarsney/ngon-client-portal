@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Projects;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
@@ -12,24 +13,30 @@ public class ProjectService : IProjectService
 
     public ProjectService(AppDbContext db) => _db = db;
 
-    public async Task<IReadOnlyList<ProjectDto>> GetProjectsAsync(string userId, bool isConsultant)
+    public async Task<PagedResult<ProjectDto>> GetProjectsAsync(string userId, bool isConsultant, ListQuery query)
     {
-        var query = _db.Projects
+        var q = _db.Projects
             .Include(p => p.Documents)
             .Include(p => p.Tickets)
             .AsQueryable();
 
         if (!isConsultant)
-            query = query.Where(p => p.ClientUserId == userId);
+            q = q.Where(p => p.ClientUserId == userId);
 
-        // Order in memory: SQLite cannot ORDER BY a DateTimeOffset, and data
-        // volumes per user are small. Azure SQL would allow pushing this down.
-        var projects = (await query.ToListAsync())
+        if (query.Trimmed is { } search)
+            q = q.Where(p => EF.Functions.Like(p.Name, $"%{search}%"));
+
+        if (Enum.TryParse<ProjectStatus>(query.Status, ignoreCase: true, out var status))
+            q = q.Where(p => p.Status == status);
+
+        // Order + page in memory: SQLite cannot ORDER BY a DateTimeOffset, and
+        // volumes are small. Azure SQL would push ordering + paging into the query.
+        var projects = (await q.ToListAsync())
             .OrderByDescending(p => p.CreatedAt)
             .ToList();
 
         var names = await GetClientNamesAsync(projects.Select(p => p.ClientUserId));
-        return projects.Select(p => Map(p, Lookup(names, p.ClientUserId))).ToList();
+        return projects.ToPagedResult(query, p => Map(p, Lookup(names, p.ClientUserId)));
     }
 
     public async Task<IReadOnlyList<ProjectDto>> GetProjectsForClientAsync(string clientUserId)

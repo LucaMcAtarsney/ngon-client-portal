@@ -14,7 +14,7 @@ public class ActivityTests : IClassFixture<CustomWebApplicationFactory>
     {
         var consultant = await _factory.AuthenticatedClientAsync(ApiHelpers.ConsultantEmail);
 
-        var projectId = (await (await consultant.GetAsync("/api/projects")).ReadJsonAsync())
+        var projectId = (await (await consultant.GetAsync("/api/projects")).ReadItemsAsync())
             .EnumerateArray().First().GetProperty("id").GetString();
 
         var before = (await (await consultant.GetAsync("/api/activity")).ReadJsonAsync()).GetArrayLength();

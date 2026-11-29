@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Projects;
 using ClientPortal.Application.Users;
 using ClientPortal.Domain.Common;
@@ -21,7 +22,7 @@ public class ClientService : IClientService
         _projects = projects;
     }
 
-    public async Task<IReadOnlyList<ClientListItemDto>> GetClientsAsync()
+    public async Task<PagedResult<ClientListItemDto>> GetClientsAsync(ListQuery query)
     {
         var clients = await _userManager.GetUsersInRoleAsync(Roles.Client);
 
@@ -31,10 +32,15 @@ public class ClientService : IClientService
                 .ToListAsync())
             .ToDictionary(x => x.Key, x => x.Count);
 
-        return clients
-            .OrderBy(u => u.DisplayName)
-            .Select(u => ToListItem(u, counts.GetValueOrDefault(u.Id)))
-            .ToList();
+        IEnumerable<ApplicationUser> filtered = clients;
+        if (query.Trimmed is { } search)
+            filtered = filtered.Where(u =>
+                u.DisplayName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                (u.CompanyName ?? "").Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                (u.Email ?? "").Contains(search, StringComparison.OrdinalIgnoreCase));
+
+        var ordered = filtered.OrderBy(u => u.DisplayName).ToList();
+        return ordered.ToPagedResult(query, u => ToListItem(u, counts.GetValueOrDefault(u.Id)));
     }
 
     public async Task<ClientDetailDto?> GetClientAsync(string id)

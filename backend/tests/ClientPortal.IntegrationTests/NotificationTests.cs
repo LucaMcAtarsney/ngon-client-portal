@@ -20,7 +20,7 @@ public class NotificationTests : IClassFixture<CustomWebApplicationFactory>
         var before = (await (await consultant.GetAsync("/api/notifications/unread-count")).ReadJsonAsync())
             .GetProperty("count").GetInt32();
 
-        var projectId = (await (await client.GetAsync("/api/projects")).ReadJsonAsync())
+        var projectId = (await (await client.GetAsync("/api/projects")).ReadItemsAsync())
             .EnumerateArray().First().GetProperty("id").GetString();
         var create = await client.PostAsJsonAsync("/api/tickets",
             new { projectId, title = "Notify me", description = "x", priority = "Low" });

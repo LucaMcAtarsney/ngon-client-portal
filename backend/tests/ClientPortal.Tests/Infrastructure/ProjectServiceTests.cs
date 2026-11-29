@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Projects;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
@@ -54,9 +55,9 @@ public class ProjectServiceTests : IDisposable
     {
         var service = new ProjectService(_db);
 
-        var result = await service.GetProjectsAsync("any-consultant", isConsultant: true);
+        var result = await service.GetProjectsAsync("any-consultant", isConsultant: true, new ListQuery());
 
-        Assert.Equal(3, result.Count);
+        Assert.Equal(3, result.TotalCount);
     }
 
     [Fact]
@@ -64,10 +65,10 @@ public class ProjectServiceTests : IDisposable
     {
         var service = new ProjectService(_db);
 
-        var result = await service.GetProjectsAsync(ClientA, isConsultant: false);
+        var result = await service.GetProjectsAsync(ClientA, isConsultant: false, new ListQuery());
 
-        Assert.Equal(2, result.Count);
-        Assert.All(result, p => Assert.Equal("Client A", p.ClientName));
+        Assert.Equal(2, result.TotalCount);
+        Assert.All(result.Items, p => Assert.Equal("Client A", p.ClientName));
     }
 
     [Fact]

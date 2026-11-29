@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Projects;
 using ClientPortal.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -12,10 +13,10 @@ public class ProjectsController : ApiControllerBase
 
     public ProjectsController(IProjectService projects) => _projects = projects;
 
-    /// <summary>Lists engagements. Consultants see all; clients see only their own.</summary>
+    /// <summary>Lists engagements (paged, searchable, status-filterable).</summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ProjectDto>>> GetAll() =>
-        Ok(await _projects.GetProjectsAsync(CurrentUserId, IsConsultant));
+    public async Task<ActionResult<PagedResult<ProjectDto>>> GetAll([FromQuery] ListQuery query) =>
+        Ok(await _projects.GetProjectsAsync(CurrentUserId, IsConsultant, query));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ProjectDto>> GetById(Guid id)

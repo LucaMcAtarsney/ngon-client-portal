@@ -1,3 +1,5 @@
+using ClientPortal.Application.Common;
+
 namespace ClientPortal.Application.Tickets;
 
 /// <summary>
@@ -7,7 +9,7 @@ namespace ClientPortal.Application.Tickets;
 /// </summary>
 public interface ITicketService
 {
-    Task<IReadOnlyList<TicketDto>> GetTicketsAsync(string userId, bool isConsultant, Guid? projectId = null);
+    Task<PagedResult<TicketDto>> GetTicketsAsync(string userId, bool isConsultant, ListQuery query, Guid? projectId = null);
 
     Task<TicketDetailDto?> GetTicketAsync(Guid id, string userId, bool isConsultant);
 

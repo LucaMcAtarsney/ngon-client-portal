@@ -1,5 +1,20 @@
 export type Role = 'Client' | 'Consultant'
 
+export interface Paged<T> {
+  items: T[]
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+}
+
+export interface ListParams {
+  page?: number
+  pageSize?: number
+  search?: string
+  status?: string
+}
+
 export interface User {
   id: string
   email: string

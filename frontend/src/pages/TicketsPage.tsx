@@ -5,28 +5,21 @@ import { ApiError } from '../api/client'
 import { useAiStatus } from '../ai/useAiStatus'
 import { Modal } from '../components/Modal'
 import { StatusBadge, PriorityBadge } from '../components/StatusBadge'
+import { ListToolbar, Pager } from '../components/ListControls'
+import { usePagedList } from '../components/usePagedList'
 import { formatDateTime } from '../components/format'
 import type { Project, Ticket } from '../types'
 
 const PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
+const TICKET_STATUSES = ['Open', 'InProgress', 'Resolved', 'Closed']
 
 export function TicketsPage() {
   const navigate = useNavigate()
-  const [tickets, setTickets] = useState<Ticket[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-
-  const load = () => {
-    ticketsApi
-      .list()
-      .then(setTickets)
-      .catch(() => setError('Could not load tickets.'))
-  }
-
-  useEffect(load, [])
+  const { search, changeSearch, status, changeStatus, page, setPage, data, error } =
+    usePagedList<Ticket>((params) => ticketsApi.page(params))
 
   if (error) return <div className="empty">{error}</div>
-  if (!tickets) return <div className="empty">Loading tickets…</div>
 
   return (
     <div className="stack">
@@ -40,38 +33,52 @@ export function TicketsPage() {
         </button>
       </div>
 
-      {tickets.length === 0 ? (
-        <div className="card empty">No tickets yet.</div>
+      <ListToolbar
+        search={search}
+        onSearch={changeSearch}
+        placeholder="Search tickets…"
+        status={status}
+        statusOptions={TICKET_STATUSES}
+        onStatus={changeStatus}
+      />
+
+      {!data ? (
+        <div className="empty">Loading tickets…</div>
+      ) : data.items.length === 0 ? (
+        <div className="card empty">No tickets match.</div>
       ) : (
-        <div className="card" style={{ padding: 0 }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Project</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Updated</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tickets.map((t) => (
-                <tr key={t.id} className="row-link" onClick={() => navigate(`/tickets/${t.id}`)}>
-                  <td>
-                    <strong>{t.title}</strong>
-                    <div className="muted" style={{ fontSize: '0.78rem' }}>
-                      {t.commentCount} comment{t.commentCount === 1 ? '' : 's'}
-                    </div>
-                  </td>
-                  <td className="muted">{t.projectName}</td>
-                  <td><PriorityBadge value={t.priority} /></td>
-                  <td><StatusBadge value={t.status} /></td>
-                  <td className="muted">{formatDateTime(t.updatedAt)}</td>
+        <>
+          <div className="card" style={{ padding: 0 }}>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Project</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Updated</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.items.map((t) => (
+                  <tr key={t.id} className="row-link" onClick={() => navigate(`/tickets/${t.id}`)}>
+                    <td>
+                      <strong>{t.title}</strong>
+                      <div className="muted" style={{ fontSize: '0.78rem' }}>
+                        {t.commentCount} comment{t.commentCount === 1 ? '' : 's'}
+                      </div>
+                    </td>
+                    <td className="muted">{t.projectName}</td>
+                    <td><PriorityBadge value={t.priority} /></td>
+                    <td><StatusBadge value={t.status} /></td>
+                    <td className="muted">{formatDateTime(t.updatedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} totalPages={data.totalPages} totalCount={data.totalCount} onPage={setPage} />
+        </>
       )}
 
       {creating && (

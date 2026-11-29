@@ -54,6 +54,7 @@ pipeline.
 | Auth     | ASP.NET Core Identity + JWT bearer tokens                |
 | AI       | Local Qwen via Ollama (`IChatModel`, Azure OpenAI-ready) |
 | Frontend | React 19 + TypeScript (Vite), React Router               |
+| Lists    | Server-side pagination, search and status filtering       |
 | Testing  | xUnit — unit + full-pipeline integration tests (~84% line coverage) |
 | CI       | GitHub Actions                                           |
 
