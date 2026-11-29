@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Tickets;
 using ClientPortal.Domain.Entities;
 using ClientPortal.Domain.Enums;
@@ -81,11 +82,11 @@ public class TicketServiceTests : IDisposable
     {
         await Service.CreateAsync(new CreateTicketRequest { ProjectId = _projectB, Title = "B issue" }, Consultant, true);
 
-        var forClientA = await Service.GetTicketsAsync(ClientA, isConsultant: false);
-        var forConsultant = await Service.GetTicketsAsync(Consultant, isConsultant: true);
+        var forClientA = await Service.GetTicketsAsync(ClientA, isConsultant: false, new ListQuery());
+        var forConsultant = await Service.GetTicketsAsync(Consultant, isConsultant: true, new ListQuery());
 
-        Assert.All(forClientA, t => Assert.Equal(_projectA, t.ProjectId));
-        Assert.True(forConsultant.Count >= forClientA.Count + 1);
+        Assert.All(forClientA.Items, t => Assert.Equal(_projectA, t.ProjectId));
+        Assert.True(forConsultant.TotalCount >= forClientA.TotalCount + 1);
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using ClientPortal.Application.Common;
 using ClientPortal.Application.Users;
 using ClientPortal.Domain.Common;
 using ClientPortal.Domain.Entities;
@@ -65,9 +66,9 @@ public class ClientServiceTests : IDisposable
         Assert.NotNull(created);
         Assert.Equal(0, created!.ProjectCount);
 
-        var clients = await service.GetClientsAsync();
-        Assert.Single(clients);
-        Assert.Equal("Acme", clients[0].CompanyName);
+        var clients = await service.GetClientsAsync(new ListQuery());
+        Assert.Single(clients.Items);
+        Assert.Equal("Acme", clients.Items[0].CompanyName);
     }
 
     [Fact]

@@ -27,4 +27,8 @@ public static class ApiHelpers
 
     public static async Task<JsonElement> ReadJsonAsync(this HttpResponseMessage response) =>
         JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync(), Json);
+
+    /// <summary>Reads the "items" array from a paged list response.</summary>
+    public static async Task<JsonElement> ReadItemsAsync(this HttpResponseMessage response) =>
+        (await response.ReadJsonAsync()).GetProperty("items");
 }

@@ -32,7 +32,7 @@ public class AccessControlTests : IClassFixture<CustomWebApplicationFactory>
     {
         var asClient = await _factory.AuthenticatedClientAsync(ApiHelpers.ClientEmail);
 
-        var projects = await (await asClient.GetAsync("/api/projects")).ReadJsonAsync();
+        var projects = await (await asClient.GetAsync("/api/projects")).ReadItemsAsync();
 
         Assert.True(projects.GetArrayLength() > 0);
         foreach (var p in projects.EnumerateArray())
@@ -56,8 +56,8 @@ public class AccessControlTests : IClassFixture<CustomWebApplicationFactory>
         var asConsultant = await _factory.AuthenticatedClientAsync(ApiHelpers.ConsultantEmail);
         var asClient = await _factory.AuthenticatedClientAsync(ApiHelpers.ClientEmail);
 
-        var consultantInvoices = await (await asConsultant.GetAsync("/api/invoices")).ReadJsonAsync();
-        var clientInvoices = await (await asClient.GetAsync("/api/invoices")).ReadJsonAsync();
+        var consultantInvoices = await (await asConsultant.GetAsync("/api/invoices")).ReadItemsAsync();
+        var clientInvoices = await (await asClient.GetAsync("/api/invoices")).ReadItemsAsync();
 
         Assert.True(consultantInvoices.GetArrayLength() >= clientInvoices.GetArrayLength());
         Assert.True(clientInvoices.GetArrayLength() >= 1); // seeded invoice belongs to this client
