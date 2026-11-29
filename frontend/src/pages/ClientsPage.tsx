@@ -1,27 +1,19 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { clientsApi } from '../api/endpoints'
 import { ApiError } from '../api/client'
 import { Modal } from '../components/Modal'
+import { ListToolbar, Pager } from '../components/ListControls'
+import { usePagedList } from '../components/usePagedList'
 import type { ClientListItem } from '../types'
 
 export function ClientsPage() {
   const navigate = useNavigate()
-  const [clients, setClients] = useState<ClientListItem[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-
-  const load = () => {
-    clientsApi
-      .list()
-      .then(setClients)
-      .catch(() => setError('Could not load clients.'))
-  }
-
-  useEffect(load, [])
+  const { search, changeSearch, page, setPage, data, error } =
+    usePagedList<ClientListItem>((params) => clientsApi.page(params))
 
   if (error) return <div className="empty">{error}</div>
-  if (!clients) return <div className="empty">Loading clients…</div>
 
   return (
     <div className="stack">
@@ -35,31 +27,38 @@ export function ClientsPage() {
         </button>
       </div>
 
-      {clients.length === 0 ? (
-        <div className="card empty">No clients yet.</div>
+      <ListToolbar search={search} onSearch={changeSearch} placeholder="Search by name, company or email…" />
+
+      {!data ? (
+        <div className="empty">Loading clients…</div>
+      ) : data.items.length === 0 ? (
+        <div className="card empty">No clients match.</div>
       ) : (
-        <div className="card" style={{ padding: 0 }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Company</th>
-                <th>Email</th>
-                <th className="num">Projects</th>
-              </tr>
-            </thead>
-            <tbody>
-              {clients.map((c) => (
-                <tr key={c.id} className="row-link" onClick={() => navigate(`/clients/${c.id}`)}>
-                  <td><strong>{c.displayName}</strong></td>
-                  <td className="muted">{c.companyName ?? '—'}</td>
-                  <td className="muted">{c.email}</td>
-                  <td className="num">{c.projectCount}</td>
+        <>
+          <div className="card" style={{ padding: 0 }}>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Company</th>
+                  <th>Email</th>
+                  <th className="num">Projects</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.items.map((c) => (
+                  <tr key={c.id} className="row-link" onClick={() => navigate(`/clients/${c.id}`)}>
+                    <td><strong>{c.displayName}</strong></td>
+                    <td className="muted">{c.companyName ?? '—'}</td>
+                    <td className="muted">{c.email}</td>
+                    <td className="num">{c.projectCount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} totalPages={data.totalPages} totalCount={data.totalCount} onPage={setPage} />
+        </>
       )}
 
       {creating && (

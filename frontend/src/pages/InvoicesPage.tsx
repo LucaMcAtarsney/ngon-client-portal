@@ -5,27 +5,21 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { Modal } from '../components/Modal'
 import { StatusBadge } from '../components/StatusBadge'
+import { ListToolbar, Pager } from '../components/ListControls'
+import { usePagedList } from '../components/usePagedList'
 import { formatCurrency, formatDate } from '../components/format'
 import type { Invoice, Project } from '../types'
+
+const INVOICE_STATUSES = ['Draft', 'Sent', 'Paid', 'Cancelled']
 
 export function InvoicesPage() {
   const { isConsultant } = useAuth()
   const navigate = useNavigate()
-  const [invoices, setInvoices] = useState<Invoice[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-
-  const load = () => {
-    invoicesApi
-      .list()
-      .then(setInvoices)
-      .catch(() => setError('Could not load invoices.'))
-  }
-
-  useEffect(load, [])
+  const { search, changeSearch, status, changeStatus, page, setPage, data, error } =
+    usePagedList<Invoice>((params) => invoicesApi.page(params))
 
   if (error) return <div className="empty">{error}</div>
-  if (!invoices) return <div className="empty">Loading invoices…</div>
 
   return (
     <div className="stack">
@@ -41,35 +35,49 @@ export function InvoicesPage() {
         )}
       </div>
 
-      {invoices.length === 0 ? (
-        <div className="card empty">No invoices yet.</div>
+      <ListToolbar
+        search={search}
+        onSearch={changeSearch}
+        placeholder="Search by number or project…"
+        status={status}
+        statusOptions={INVOICE_STATUSES}
+        onStatus={changeStatus}
+      />
+
+      {!data ? (
+        <div className="empty">Loading invoices…</div>
+      ) : data.items.length === 0 ? (
+        <div className="card empty">No invoices match.</div>
       ) : (
-        <div className="card" style={{ padding: 0 }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Number</th>
-                {isConsultant && <th>Client</th>}
-                <th>Project</th>
-                <th>Due</th>
-                <th className="num">Total</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((inv) => (
-                <tr key={inv.id} className="row-link" onClick={() => navigate(`/invoices/${inv.id}`)}>
-                  <td><strong>{inv.number}</strong></td>
-                  {isConsultant && <td className="muted">{inv.clientName}</td>}
-                  <td className="muted">{inv.projectName}</td>
-                  <td className="muted">{formatDate(inv.dueDate)}</td>
-                  <td className="num">{formatCurrency(inv.total)}</td>
-                  <td><StatusBadge value={inv.isOverdue ? 'Overdue' : inv.status} /></td>
+        <>
+          <div className="card" style={{ padding: 0 }}>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Number</th>
+                  {isConsultant && <th>Client</th>}
+                  <th>Project</th>
+                  <th>Due</th>
+                  <th className="num">Total</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.items.map((inv) => (
+                  <tr key={inv.id} className="row-link" onClick={() => navigate(`/invoices/${inv.id}`)}>
+                    <td><strong>{inv.number}</strong></td>
+                    {isConsultant && <td className="muted">{inv.clientName}</td>}
+                    <td className="muted">{inv.projectName}</td>
+                    <td className="muted">{formatDate(inv.dueDate)}</td>
+                    <td className="num">{formatCurrency(inv.total)}</td>
+                    <td><StatusBadge value={inv.isOverdue ? 'Overdue' : inv.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager page={page} totalPages={data.totalPages} totalCount={data.totalCount} onPage={setPage} />
+        </>
       )}
 
       {creating && (
