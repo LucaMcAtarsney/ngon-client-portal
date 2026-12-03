@@ -103,3 +103,17 @@
   text-align: center;
   font-size: 0.85rem;
 }
+
+/* On mobile the bell sits in the top strip, so open the panel as a fixed
+   sheet pinned under the header instead of upward off-screen. */
+@media (max-width: 52rem) {
+  .bell-panel {
+    position: fixed;
+    top: auto;
+    bottom: 1rem;
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    max-height: 60vh;
+  }
+}
