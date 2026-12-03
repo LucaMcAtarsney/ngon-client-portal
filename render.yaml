@@ -25,10 +25,17 @@ services:
       # in the Render dashboard so the SPA is allowed through CORS.
       - key: Cors__AllowedOrigins__0
         sync: false
+      # --- Optional: enable AI in the cloud via Groq (free, OpenAI-compatible) ---
+      # Leave these unset to keep AI local-only (the app shows a "run Ollama
+      # locally" hint). To turn it on, set all four (ApiKey is a secret):
+      #   Ai__Provider = openai
+      #   Ai__Endpoint = https://api.groq.com/openai/v1
+      #   Ai__Model    = llama-3.1-8b-instant   (or any current Groq model)
+      - key: Ai__ApiKey
+        sync: false
     # Notes:
-    # - The AI features need a local Ollama server, which isn't present here, so
-    #   they report "offline" and the UI hides them. Point `Ai__Endpoint` at a
-    #   hosted model to enable them.
+    # - Without an AI provider configured, the assistant reports "offline" and
+    #   the UI shows a local-setup hint. Set the Ai__* vars above to use Groq.
     # - The free plan uses an ephemeral filesystem; the SQLite database and
     #   uploaded files reset on redeploy. Add a persistent disk or an Azure
     #   SQL / Postgres connection string (ConnectionStrings__DefaultConnection)

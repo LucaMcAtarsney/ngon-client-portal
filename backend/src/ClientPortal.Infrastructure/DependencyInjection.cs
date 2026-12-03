@@ -70,15 +70,33 @@ public static class DependencyInjection
         services.AddScoped<IActivityService, ActivityService>();
         services.AddScoped<INotificationService, NotificationService>();
 
-        // Local AI (Ollama-backed Qwen) behind an abstraction; swap IChatModel
-        // for an Azure OpenAI implementation in production.
-        services.Configure<AiOptions>(configuration.GetSection(AiOptions.SectionName));
-        var aiEndpoint = configuration.GetSection(AiOptions.SectionName)["Endpoint"] ?? "http://localhost:11434";
-        services.AddHttpClient<IChatModel, OllamaChatModel>(client =>
+        // AI behind the IChatModel abstraction. Provider is config-selected:
+        // "ollama" (local, default) or "openai" (any OpenAI-compatible host such
+        // as Groq) — so the same build runs locally and in the cloud.
+        var aiSection = configuration.GetSection(AiOptions.SectionName);
+        services.Configure<AiOptions>(aiSection);
+        var aiOptions = aiSection.Get<AiOptions>() ?? new AiOptions();
+
+        if (aiOptions.IsOpenAi)
         {
-            client.BaseAddress = new Uri(aiEndpoint);
-            client.Timeout = TimeSpan.FromMinutes(2);
-        });
+            // OpenAI-compatible base URLs must end with a trailing slash so the
+            // relative "chat/completions" resolves correctly.
+            var baseUrl = aiOptions.Endpoint.EndsWith('/') ? aiOptions.Endpoint : aiOptions.Endpoint + "/";
+            services.AddHttpClient<IChatModel, OpenAiChatModel>(client =>
+            {
+                client.BaseAddress = new Uri(baseUrl);
+                client.Timeout = TimeSpan.FromMinutes(2);
+            });
+        }
+        else
+        {
+            services.AddHttpClient<IChatModel, OllamaChatModel>(client =>
+            {
+                client.BaseAddress = new Uri(aiOptions.Endpoint);
+                client.Timeout = TimeSpan.FromMinutes(2);
+            });
+        }
+
         services.AddScoped<IAiAssistant, AiAssistant>();
 
         return services;

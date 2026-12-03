@@ -43,7 +43,9 @@ pipeline.
   suggest a ticket's priority, and generate a client-facing project digest.
   Runs on a local Qwen model via Ollama (no API keys, no data leaving the
   machine) behind an `IChatModel` abstraction that swaps to Azure OpenAI in
-  production. The UI degrades gracefully when the model is offline.
+  production — or **any OpenAI-compatible API** (Groq, OpenAI, Azure OpenAI) by
+  config, so the hosted demo can run AI for free on Groq. The UI degrades
+  gracefully when no model is available.
 - **Ask ngon** — a floating in-app assistant that answers questions about using
   the portal *and* about your own data (grounded in a role-scoped snapshot of
   your projects, tickets, invoices and clients), streamed from the local model.
@@ -55,7 +57,7 @@ pipeline.
 | Backend  | ASP.NET Core 11 Web API (C#), Clean Architecture         |
 | Data     | Entity Framework Core — SQLite locally, Azure SQL-ready  |
 | Auth     | ASP.NET Core Identity + JWT bearer tokens                |
-| AI       | Local Qwen via Ollama (`IChatModel`, Azure OpenAI-ready) |
+| AI       | Local Qwen via Ollama, or any OpenAI-compatible API (Groq/OpenAI) |
 | Frontend | React 19 + TypeScript (Vite), React Router               |
 | Lists    | Server-side pagination, search and status filtering       |
 | Testing  | xUnit — unit + full-pipeline integration tests (~84% line coverage) |
