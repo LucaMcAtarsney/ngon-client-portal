@@ -121,7 +121,16 @@ export function AssistantWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close assistant' : 'Ask ngon'}
       >
-        {open ? '✕' : '◆'}
+        {open ? (
+          '✕'
+        ) : (
+          // Monospace-style chat bubble: hairline stroke + two "message" lines.
+          <svg className="assistant-fab-icon" viewBox="0 0 24 24" aria-hidden>
+            <path d="M3 5h18v12H8l-5 4z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            <line x1="7" y1="9.5" x2="17" y2="9.5" stroke="currentColor" strokeWidth="1.6" />
+            <line x1="7" y1="12.75" x2="13.5" y2="12.75" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        )}
       </button>
     </div>
   )

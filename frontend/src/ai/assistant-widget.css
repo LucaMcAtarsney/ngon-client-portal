@@ -14,6 +14,9 @@
   width: 3rem;
   height: 3rem;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--invert-bg);
   background: var(--invert-bg);
   color: var(--invert-fg);
@@ -21,6 +24,10 @@
   cursor: pointer;
   transition: transform 150ms ease, background 120ms ease, color 120ms ease;
   align-self: flex-end;
+}
+.assistant-fab-icon {
+  width: 1.4rem;
+  height: 1.4rem;
 }
 .assistant-fab:hover {
   transform: translateY(-1px);

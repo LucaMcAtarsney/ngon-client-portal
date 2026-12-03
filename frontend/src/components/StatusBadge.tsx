@@ -1,6 +1,7 @@
-// Monochrome chips. Emphasis encodes meaning where colour can't:
-// solid (inverted) = needs attention, outline = in flight, dim = settled.
-const solidStatuses = new Set(['Active', 'Open', 'Critical', 'High', 'Overdue'])
+// Monochrome chips — all outlined for a consistent look; emphasis encodes
+// meaning through contrast: strong (bold, full-contrast) = needs attention,
+// neutral = in flight, dim (faint) = settled.
+const strongStatuses = new Set(['Active', 'Open', 'Critical', 'High', 'Overdue'])
 const dimStatuses = new Set([
   'Completed', 'Closed', 'Resolved', 'Cancelled', 'Low', 'OnHold', 'Planning', 'Paid', 'Draft',
 ])
@@ -12,7 +13,7 @@ function humanize(value: string): string {
 }
 
 function chipClass(value: string): string {
-  if (solidStatuses.has(value)) return 'chip chip-solid'
+  if (strongStatuses.has(value)) return 'chip chip-strong'
   if (dimStatuses.has(value)) return 'chip chip-dim'
   return 'chip'
 }

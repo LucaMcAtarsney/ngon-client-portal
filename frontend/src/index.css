@@ -253,24 +253,25 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Chips: bordered status/priority tokens ---- */
+/* ---- Chips: bordered status/priority tokens, all outlined ---- */
 .chip {
   display: inline-flex;
   align-items: center;
   line-height: 1;
   padding: 0.3rem 0.6rem;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  color: var(--fg);
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
-/* Solid chip = needs attention (open, active, high). */
-.chip-solid {
-  background: var(--invert-bg);
-  color: var(--invert-fg);
-  border-color: var(--invert-bg);
+/* Strong = needs attention (open, active, high): bold, full-contrast outline. */
+.chip-strong {
+  color: var(--fg);
+  border-color: var(--fg);
+  font-weight: 700;
 }
-/* Dim chip = settled / low emphasis. */
+/* Dim = settled / low emphasis: faint. */
 .chip-dim {
   color: var(--dim);
   border-color: var(--line);
