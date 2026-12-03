@@ -186,6 +186,18 @@ select {
   cursor: pointer;
 }
 
+/* On mobile, form controls must be >= 16px or iOS Safari zooms in on focus,
+   which makes typing feel broken. Applies to every text field in the app. */
+@media (max-width: 52rem) {
+  input,
+  textarea,
+  select,
+  .cmd-input,
+  .assistant-input textarea {
+    font-size: 16px;
+  }
+}
+
 /* ---- Panel: hairline frame with an optional header bar ---- */
 .panel {
   border: 1px solid var(--line);
