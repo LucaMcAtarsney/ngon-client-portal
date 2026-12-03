@@ -128,4 +128,13 @@
   .dashboard-columns {
     grid-template-columns: 1fr;
   }
+  /* Let a recent-ticket row wrap (meta drops below the title) instead of
+     overflowing on narrow screens. */
+  .ticket-feed-item {
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+  }
+  .ticket-feed-main {
+    flex: 1 1 100%;
+  }
 }
