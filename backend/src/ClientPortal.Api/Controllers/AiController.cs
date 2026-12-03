@@ -37,8 +37,17 @@ public class AiController : ApiControllerBase
 
     /// <summary>Suggests a priority for a ticket being drafted.</summary>
     [HttpPost("suggest-priority")]
-    public async Task<ActionResult<PrioritySuggestion>> SuggestPriority(SuggestPriorityRequest request, CancellationToken ct) =>
-        Ok(await _ai.SuggestPriorityAsync(request.Title, request.Description, ct));
+    public async Task<ActionResult<PrioritySuggestion>> SuggestPriority(SuggestPriorityRequest request, CancellationToken ct)
+    {
+        try
+        {
+            return Ok(await _ai.SuggestPriorityAsync(request.Title, request.Description, ct));
+        }
+        catch (ChatModelException ex)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new { message = ex.Message });
+        }
+    }
 
     /// <summary>Streams a reply from the in-app "ask ngon" assistant.</summary>
     [HttpPost("chat")]
@@ -54,15 +63,7 @@ public class AiController : ApiControllerBase
         }
 
         var chunks = await _ai.StreamAssistantReplyAsync(request.Messages, CurrentUserId, IsConsultant, ct);
-
-        Response.ContentType = "text/plain; charset=utf-8";
-        Response.Headers.CacheControl = "no-cache";
-
-        await foreach (var chunk in chunks.WithCancellation(ct))
-        {
-            await Response.WriteAsync(chunk, ct);
-            await Response.Body.FlushAsync(ct);
-        }
+        await StreamAsync(chunks, ct);
     }
 
     private async Task StreamOrNotFound(Task<IAsyncEnumerable<string>?> source, CancellationToken ct)
@@ -73,13 +74,42 @@ public class AiController : ApiControllerBase
             Response.StatusCode = StatusCodes.Status404NotFound;
             return;
         }
+        await StreamAsync(chunks, ct);
+    }
 
-        Response.ContentType = "text/plain; charset=utf-8";
-        Response.Headers.CacheControl = "no-cache";
-
-        await foreach (var chunk in chunks.WithCancellation(ct))
+    /// <summary>
+    /// Streams text chunks. If the model errors before any output, surfaces the
+    /// reason as a 502 JSON body; if it errors mid-stream, stops cleanly.
+    /// </summary>
+    private async Task StreamAsync(IAsyncEnumerable<string> chunks, CancellationToken ct)
+    {
+        var started = false;
+        await using var enumerator = chunks.GetAsyncEnumerator(ct);
+        while (true)
         {
-            await Response.WriteAsync(chunk, ct);
+            try
+            {
+                if (!await enumerator.MoveNextAsync())
+                    break;
+            }
+            catch (ChatModelException ex) when (!started)
+            {
+                Response.StatusCode = StatusCodes.Status502BadGateway;
+                await Response.WriteAsJsonAsync(new { message = ex.Message }, ct);
+                return;
+            }
+            catch (ChatModelException)
+            {
+                return; // already streaming; can't change the status, so just stop
+            }
+
+            if (!started)
+            {
+                Response.ContentType = "text/plain; charset=utf-8";
+                Response.Headers.CacheControl = "no-cache";
+                started = true;
+            }
+            await Response.WriteAsync(enumerator.Current, ct);
             await Response.Body.FlushAsync(ct);
         }
     }

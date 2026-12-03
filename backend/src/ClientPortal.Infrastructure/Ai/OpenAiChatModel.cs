@@ -39,7 +39,7 @@ public class OpenAiChatModel : IChatModel
             new ChatMessage("user", userPrompt),
         };
         using var response = await _http.PostAsJsonAsync("chat/completions", Body(messages, stream: false), ct);
-        response.EnsureSuccessStatusCode();
+        await ChatHttp.EnsureModelSuccessAsync(response, "AI", ct);
 
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         return doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()?.Trim()
@@ -65,7 +65,7 @@ public class OpenAiChatModel : IChatModel
         };
 
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-        response.EnsureSuccessStatusCode();
+        await ChatHttp.EnsureModelSuccessAsync(response, "AI", ct);
 
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         using var reader = new StreamReader(stream);
