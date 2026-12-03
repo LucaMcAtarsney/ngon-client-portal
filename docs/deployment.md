@@ -39,10 +39,25 @@ files reset on every redeploy. That's fine for a demo (it re-seeds). For durable
 data, set `ConnectionStrings__DefaultConnection` to a managed database and/or add
 a persistent disk. The EF provider is swappable (see `AddInfrastructure`).
 
-### AI note
-The AI features need a local Ollama server, which isn't present on Render, so the
-assistant reports "offline" and the UI hides it — the rest of the app is
-unaffected. Point `Ai__Endpoint` at a hosted model to enable them.
+### AI in the cloud
+AI runs on a local Ollama model in development. Render has no GPU and the free
+tier can't run Ollama, so by default the hosted app shows a "run Ollama locally"
+hint and everything else works. The model sits behind `IChatModel`, selected by
+config, so you can point it at any **OpenAI-compatible** host instead.
+
+**Recommended: Groq (free, fast).** Create a free key at
+<https://console.groq.com>, then set these env vars on the Render service:
+
+| Variable        | Value                                   |
+|-----------------|-----------------------------------------|
+| `Ai__Provider`  | `openai`                                |
+| `Ai__Endpoint`  | `https://api.groq.com/openai/v1`        |
+| `Ai__Model`     | `llama-3.1-8b-instant` (or a current Groq model) |
+| `Ai__ApiKey`    | *your Groq key* (secret)                |
+
+The same vars work for OpenAI, Azure OpenAI or OpenRouter — only the endpoint,
+model and key change. Local development keeps using Ollama (`Ai__Provider`
+defaults to `ollama`).
 
 ## 2. Frontend → Vercel
 
