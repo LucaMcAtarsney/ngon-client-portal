@@ -38,7 +38,7 @@ public class OllamaChatModel : IChatModel
     public async Task<string> CompleteAsync(string systemPrompt, string userPrompt, CancellationToken ct = default)
     {
         using var response = await _http.PostAsJsonAsync("/api/chat", BuildBody(systemPrompt, userPrompt, stream: false), ct);
-        response.EnsureSuccessStatusCode();
+        await ChatHttp.EnsureModelSuccessAsync(response, "Ollama", ct);
 
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         return doc.RootElement.GetProperty("message").GetProperty("content").GetString()?.Trim() ?? string.Empty;
@@ -83,7 +83,7 @@ public class OllamaChatModel : IChatModel
         };
 
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-        response.EnsureSuccessStatusCode();
+        await ChatHttp.EnsureModelSuccessAsync(response, "Ollama", ct);
 
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         using var reader = new StreamReader(stream);
