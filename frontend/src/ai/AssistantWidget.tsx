@@ -79,8 +79,9 @@ export function AssistantWidget() {
         <div className="assistant-panel" role="dialog" aria-label="Ask ngon">
           <div className="assistant-bar">
             <span className="assistant-title">
-              <span className="assistant-dot" aria-hidden /> ask ngon
-              {status?.model ? <span className="muted"> · {status.model}</span> : null}
+              <span className="assistant-dot" aria-hidden />
+              <span className="assistant-label">ask ngon</span>
+              {status?.model ? <span className="assistant-model muted">· {status.model}</span> : null}
             </span>
             <button className="btn-ghost" onClick={() => setOpen(false)} aria-label="Close assistant">
               [ close ]

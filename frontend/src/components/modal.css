@@ -46,3 +46,9 @@
 .modal-close:hover {
   color: var(--fg);
 }
+
+@media (max-width: 40rem) {
+  .modal-backdrop {
+    padding: 2rem 1rem;
+  }
+}

@@ -98,3 +98,15 @@
   font-size: 0.72rem;
   letter-spacing: 0.03em;
 }
+
+@media (max-width: 40rem) {
+  .cmd-backdrop {
+    padding: 6vh 0.75rem 0.75rem;
+  }
+  .cmd-group {
+    display: none; /* save width on small screens */
+  }
+  .cmd-foot {
+    gap: 0.9rem;
+  }
+}

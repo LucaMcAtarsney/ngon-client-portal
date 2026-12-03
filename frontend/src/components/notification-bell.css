@@ -8,29 +8,36 @@
   background: none;
   border: none;
   color: var(--dim);
-  font-size: 1.15rem;
-  line-height: 1;
+  line-height: 0;
   cursor: pointer;
-  padding: 0.1rem;
+  padding: 0.15rem;
   transition: color 120ms ease;
 }
 .bell-btn:hover {
   color: var(--fg);
 }
+.bell-icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
 
 .bell-badge {
   position: absolute;
-  top: -0.35rem;
-  right: -0.45rem;
-  min-width: 1.05rem;
-  height: 1.05rem;
-  padding: 0 0.25rem;
+  top: -0.3rem;
+  right: -0.4rem;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.22rem;
   background: var(--invert-bg);
   color: var(--invert-fg);
-  font-size: 0.65rem;
-  line-height: 1.05rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1rem;
   text-align: center;
   border-radius: 999px;
+  /* A ring in the page colour so the badge reads as separate from the bell. */
+  box-shadow: 0 0 0 2px var(--bg);
 }
 
 .bell-panel {
@@ -102,4 +109,18 @@
   padding: 1.5rem 0.8rem;
   text-align: center;
   font-size: 0.85rem;
+}
+
+/* On mobile the bell sits in the top strip, so open the panel as a fixed
+   sheet pinned under the header instead of upward off-screen. */
+@media (max-width: 52rem) {
+  .bell-panel {
+    position: fixed;
+    top: auto;
+    bottom: 1rem;
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    max-height: 60vh;
+  }
 }

@@ -60,15 +60,15 @@ export function Layout() {
         </nav>
 
         <div className="sidebar-foot">
-          <NavLink to="/settings" className="sidebar-user">
-            <strong>{user?.displayName}</strong>
-            <span className="muted">{isConsultant ? 'consultant' : (user?.companyName ?? 'client')}</span>
-          </NavLink>
+          <div className="sidebar-user-row">
+            <NavLink to="/settings" className="sidebar-user">
+              <strong>{user?.displayName}</strong>
+              <span className="muted">{isConsultant ? 'consultant' : (user?.companyName ?? 'client')}</span>
+            </NavLink>
+            <NotificationBell />
+          </div>
           <div className="row between">
-            <div className="row" style={{ gap: '0.9rem' }}>
-              <NotificationBell />
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
             <button className="btn-ghost" onClick={handleLogout}>
               [ sign out ]
             </button>

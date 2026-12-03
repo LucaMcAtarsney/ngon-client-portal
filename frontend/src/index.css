@@ -50,6 +50,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Never let the page itself scroll sideways on phones; wide tables get their
+   own scroll container, so nothing legitimate is lost. */
+@media (max-width: 52rem) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -82,6 +91,7 @@ h3 { font-size: 0.95rem; letter-spacing: 0.04em; }
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  white-space: nowrap;
   font: inherit;
   font-size: 0.85rem;
   letter-spacing: 0.02em;
@@ -124,6 +134,7 @@ h3 { font-size: 0.95rem; letter-spacing: 0.04em; }
   appearance: none;
   background: none;
   border: none;
+  white-space: nowrap;
   font: inherit;
   font-size: 0.82rem;
   color: var(--dim);
@@ -173,6 +184,18 @@ textarea {
 }
 select {
   cursor: pointer;
+}
+
+/* On mobile, form controls must be >= 16px or iOS Safari zooms in on focus,
+   which makes typing feel broken. Applies to every text field in the app. */
+@media (max-width: 52rem) {
+  input,
+  textarea,
+  select,
+  .cmd-input,
+  .assistant-input textarea {
+    font-size: 16px;
+  }
 }
 
 /* ---- Panel: hairline frame with an optional header bar ---- */
@@ -294,4 +317,22 @@ select {
   text-align: center;
   color: var(--dim);
   font-size: 0.9rem;
+}
+
+/* ---- Mobile: let wide tables scroll horizontally inside their card/panel
+        instead of overflowing the page. ---- */
+.card:has(> .table),
+.panel:has(.table) {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.card > .table,
+.panel .table {
+  min-width: 34rem; /* keep columns readable; the container scrolls when needed */
+}
+
+@media (max-width: 34rem) {
+  :root {
+    font-size: 14px;
+  }
 }
